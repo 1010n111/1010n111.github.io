@@ -1,0 +1,767 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/dsh-0-2-3-alpha-4/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="12 月 5 日，DeepSeek Harness 发了 dsh-v0.2.3-alpha.4（commit da0d984，24 位贡献者）。这个版本的 changelog 很长，但按读者身份拆分只有三类：普通用户关心的体验修复、想尝鲜的人关心的两个实验插件，以及插件作者必须处理的接口调整。第三类最容易被长列表盖过去，放在后面单说。 先看版本号：这是 alpha 通道GitHub 上的 rele">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整">
+<meta property="og:url" content="https://119291.xyz/posts/dsh-0-2-3-alpha-4/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="12 月 5 日，DeepSeek Harness 发了 dsh-v0.2.3-alpha.4（commit da0d984，24 位贡献者）。这个版本的 changelog 很长，但按读者身份拆分只有三类：普通用户关心的体验修复、想尝鲜的人关心的两个实验插件，以及插件作者必须处理的接口调整。第三类最容易被长列表盖过去，放在后面单说。 先看版本号：这是 alpha 通道GitHub 上的 rele">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T06:55:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T10:39:14.691Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="DSH">
+<meta property="article:tag" content="插件">
+<meta property="article:tag" content="版本更新">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整","url":"https://119291.xyz/posts/dsh-0-2-3-alpha-4/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/dsh-0-2-3-alpha-4/"},"datePublished":"2026-12-07T06:55:00.000Z","dateModified":"2026-12-07T06:55:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"12 月 5 日，DeepSeek Harness 发了 dsh-v0.2.3-alpha.4（commit da0d984，24 位贡献者）。这个版本的 changelog 很长，但按读者身份拆分只有三类：普通用户关心的体验修复、想尝鲜的人关心的两个实验插件，以及插件作者必须处理的接口调整。第三类最容易被长列表盖过去，放在后面单说。 先看版本号：这是 alpha 通道GitHub 上的 rele","keywords":"DSH, 插件, 版本更新"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-07 14:55" pubdate>
+          2026年12月7日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          16 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>12 月 5 日，DeepSeek Harness 发了 <a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.4">dsh-v0.2.3-alpha.4</a>（commit <code>da0d984</code>，24 位贡献者）。这个版本的 changelog 很长，但按读者身份拆分只有三类：普通用户关心的体验修复、想尝鲜的人关心的两个实验插件，以及插件作者必须处理的接口调整。第三类最容易被长列表盖过去，放在后面单说。</p>
+<h2 id="先看版本号：这是-alpha-通道"><a href="#先看版本号：这是-alpha-通道" class="headerlink" title="先看版本号：这是 alpha 通道"></a>先看版本号：这是 alpha 通道</h2><p>GitHub 上的 release 全部标着 pre-release，<a target="_blank" rel="noopener" href="https://registry.npmjs.org/@deepseek-ai/dsh">npm registry</a> 的 dist-tags 也印证了这一点：</p>
+<ul>
+<li><code>latest</code> 和 <code>next</code> 都是 <strong>0.2.2-rc.5</strong>（发布于 2026-11-18）；</li>
+<li><code>alpha</code> 才是 <strong>0.2.3-alpha.4</strong>（npm 上发布于 2026-12-05）。</li>
+</ul>
+<p>0.2.3 系列从 11 月 22 日开始：alpha.1 和 alpha.2 同在 11-22（间隔 6 小时），alpha.3 在 11-28，alpha.4 在 12-05。大约一周一版，节奏稳定。<code>latest</code> 没有动，装默认版本的人不会自动拿到这些改动；想试就得显式指定 <code>alpha</code> 标签。</p>
+<p>仓库 README 把话说在前面：「DeepSeek Harness is in <em>developer preview</em> and iterating rapidly. <strong>THERE WILL BE COMPATIBILITY-BREAKING CHANGES.</strong>」下面这些接口调整属于预期之内。</p>
+<h2 id="两个新的实验插件"><a href="#两个新的实验插件" class="headerlink" title="两个新的实验插件"></a>两个新的实验插件</h2><p><strong>Environment 插件</strong>（实验性）：让文件读写、搜索、Shell 命令和程序化调用通过 SSH 跑到远端主机上，并且仍然受沙箱策略约束。这对工具链是结构性的：以前「工具在哪台机器上执行」是隐含的，现在可以声明。同一批改动还给工具定义加了可选的 <code>environment</code> 字段来描述这层关系，「持久 PTC 程序在会话工作区变化后能重建环境、不再沿用旧目录权限」也是配套的。</p>
+<p><strong>会话续跑插件</strong>（实验性）：重启后把被中断、需要继续的会话重新拾起，可选自动或显式确认。</p>
+<p>两个都标着实验性，装之前值得读一眼升级指南里关于插件加载的部分。</p>
+<h2 id="值得普通用户留意的修复"><a href="#值得普通用户留意的修复" class="headerlink" title="值得普通用户留意的修复"></a>值得普通用户留意的修复</h2><p>这批修复条数不少，挑几条日常会撞上的：</p>
+<ul>
+<li>启动和会话加载更快了：会话数量多、重试记录多、历史图片多的时候改进明显，插件页加载也一起提速。</li>
+<li>界面交互更跟手：切换右侧栏标签、开合会话面板、调整输入区。</li>
+<li>Web 客户端弱网断线后不再卡在「重连中」。</li>
+<li>回复里的 <code>$</code> 金额不再被误排成公式，未闭合的 <code>$$</code> 也不会污染后面的正文。</li>
+<li>复制助手回复时只复制正文，不再把运行状态行一起带走。</li>
+<li>移动端侧栏终端里，中文输入法提交的空格和标点能正常送达了。</li>
+<li>工具调用被取消且没有消息文本时，不再显示 <code>[object Object]</code>，而是报告 <code>tool call aborted</code>。</li>
+<li>工作区菜单加了「归档所有会话」，一次归档该工作区全部未归档会话——对会话堆积严重的机器是刚需。</li>
+<li>Web 提问卡片提交带「推荐」标记的选项时，不再把「（推荐）」后缀写进答案。</li>
+</ul>
+<h2 id="插件作者要付的迁移成本"><a href="#插件作者要付的迁移成本" class="headerlink" title="插件作者要付的迁移成本"></a>插件作者要付的迁移成本</h2><p>这一节是这次发布里最该逐条核对的部分，因为官方直接说「自定义配置与扩展需按升级指南适配」。</p>
+<p><strong>1. <code>dsh-session</code> 模块拆分。</strong> 实现拆到 <code>SessionStore</code> &#x2F; <code>SessionData</code>，<code>Session.create</code> 等接口被弃用。</p>
+<p><strong>2. <code>ctx.emit()</code> 语义变了。</strong> 现在会先执行全部监听器，再把同步错误聚合成一个 <code>AggregateError</code> 抛出；异步拒绝则记入各自监听器的日志。以前遇到第一个错误就中断的假设不再成立，catch 到一个 <code>AggregateError</code> 也不能再当单条错误处理。</p>
+<p><strong>3. Cordis 服务访问错误的生成方式调整。</strong> 处理这些错误栈的插件要跟着改。</p>
+<p><strong>4. 目录选择器换了可复用插槽。</strong> 新增 <code>directory.browser</code> 之类实现，自定义组合需要适配。</p>
+<p><strong>5. HMR 只从已求值的模块读取插件。</strong></p>
+<p><strong>6. React 模块加载方式调整</strong>，开发者可以替换注入实现；<strong>模型目录与默认模型初始化接口</strong>也同步调整。</p>
+<p>官方还新增了 <code>dsh-upgrade-plugin</code> 技能，专门用来在升级后修复因兼容性要求无法加载的已安装插件。出问题的预期不是「可能」，而是「会有」，包括依赖旧 <code>Session.create</code>、把 <code>ctx.emit()</code> 当同步调用、或自定义了目录选择器组合的插件。</p>
+<h2 id="模型与路由"><a href="#模型与路由" class="headerlink" title="模型与路由"></a>模型与路由</h2><ul>
+<li>模型提供方适配升级到 <strong>pi-ai 1.8.0</strong>：Gemini 支持 <code>xhigh</code> 推理等级，模型目录与部分请求默认值随上游更新。</li>
+<li>DeepSeek 账号和 DeepSeek API 的模型选择器不再列出 <code>Off</code> 推理等级。</li>
+<li>修了 pi-ai 路由把网关转发的上游错误误判成不可重试的问题——这类误判会直接把可恢复的失败变成硬失败。</li>
+<li>DeepSeek Messages 收到无效工具参数时，从「直接结束回合」改为「重试请求」。</li>
+<li>修正 pi-ai 模型关闭思考时的推理档位。</li>
+<li>本地子智能体因模型请求失败或被用户停止而结束时，父智能体现在能收到具体原因（错误码、HTTP 状态或「用户停止」），不再是沉默。</li>
+</ul>
+<h2 id="一条隐私向的变更"><a href="#一条隐私向的变更" class="headerlink" title="一条隐私向的变更"></a>一条隐私向的变更</h2><p>「会话日志不再随模型请求发往未经明确允许的第三方网关」混在「其他变更」里，值得单独拎出来：它动的是数据出站边界，不是功能。同一批里还有「会话日志上报格式调整，默认每批事件合并为一条记录」。用第三方网关做路由的人，升级后应该验证一下自己那边的日志与审计链路是否还完整。</p>
+<h2 id="桌面端与-Computer-Use"><a href="#桌面端与-Computer-Use" class="headerlink" title="桌面端与 Computer Use"></a>桌面端与 Computer Use</h2><ul>
+<li>Computer Use 改进了键鼠输入与窗口控制：支持后台发送键盘鼠标输入，<strong>默认不再请求占用系统键鼠</strong>，用户操作时还能抑制操作指令发送。</li>
+<li>处理了多桌面、最小化、被遮挡窗口的场景，并更新了应用授权协议。</li>
+<li>对话历史里 Computer Use 的操作有了可读名称和图标，成功的截图可以直接展开。</li>
+<li>原生辅助程序随发布产物打包，体积也优化了。</li>
+<li>桌面更新设置新增 stable &#x2F; develop &#x2F; nightly 三个渠道。</li>
+</ul>
+<h2 id="要不要升"><a href="#要不要升" class="headerlink" title="要不要升"></a>要不要升</h2><p>按我这台的实际情况说：本机全局装的是 <code>0.2.2-rc.5</code>，npm <code>latest</code> 也还停在那儿。我的判断是——</p>
+<ul>
+<li>日常在用的工作机：暂时留在 <code>latest</code>。这次没有必须立刻拿到的功能性能力，两个新插件都是实验性。</li>
+<li>只是想试新插件：装 <code>alpha</code>，但要接受插件可能需要手工修复，且手上有 <code>dsh-upgrade-plugin</code> 可以兜底。</li>
+<li>自己写插件或在维护插件：早一点升到 alpha 反而划算。<code>ctx.emit()</code> 和 <code>dsh-session</code> 这两处改动，越晚适配成本越高，因为后续版本会继续往上叠。</li>
+</ul>
+<p>升级命令本身没变，<code>npx @deepseek-ai/dsh web</code> 或全局装都行；要 alpha 通道就显式指定版本标签。这条是我对 npm dist-tags 的读法，官方没在 release note 里给升级命令。</p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.4">dsh-v0.2.3-alpha.4 Release</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness/compare/dsh-v0.2.3-alpha.3...dsh-v0.2.3-alpha.4">完整 changelog：alpha.3 → alpha.4</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness">DSH 仓库</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness/blob/master/README.md">DSH README（developer preview 与运行方式）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@deepseek-ai/dsh">npm: @deepseek-ai&#x2F;dsh</a></li>
+<li><a target="_blank" rel="noopener" href="https://registry.npmjs.org/@deepseek-ai/dsh">npm registry 元数据（dist-tags 与发布时间）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/cordiverse/cordis">Cordis</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/DSH/" class="print-no-link">#DSH</a>
+      
+        <a href="/tags/%E6%8F%92%E4%BB%B6/" class="print-no-link">#插件</a>
+      
+        <a href="/tags/%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0/" class="print-no-link">#版本更新</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整</div>
+      <div>https://119291.xyz/posts/dsh-0-2-3-alpha-4/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/argus-windows-task-manager-rust-gpui/" title="又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/hutool-aiutil-one-line-llm/" title="Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事">
+                        <span class="hidden-mobile">Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

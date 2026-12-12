@@ -1,0 +1,820 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/tinsel-alpha-stealth-model/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="2026 年 12 月 4 日，一个叫 stealth&#x2F;tinsel-alpha 的模型同时出现在 Vercel AI Gateway 和 OpenRouter 上，免费、1M 上下文、支持工具调用和结构化输出，但没有任何一方说明它是谁训练的。四天之后，也就是今天，OpenRouter 页面上的退役日期到了：Retiring December 8, 2026。 一个真正的新模型发布通常会伴随命名实">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由">
+<meta property="og:url" content="https://119291.xyz/posts/tinsel-alpha-stealth-model/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="2026 年 12 月 4 日，一个叫 stealth&#x2F;tinsel-alpha 的模型同时出现在 Vercel AI Gateway 和 OpenRouter 上，免费、1M 上下文、支持工具调用和结构化输出，但没有任何一方说明它是谁训练的。四天之后，也就是今天，OpenRouter 页面上的退役日期到了：Retiring December 8, 2026。 一个真正的新模型发布通常会伴随命名实">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-08T09:25:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T10:39:14.692Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Vercel AI Gateway">
+<meta property="article:tag" content="OpenRouter">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由","url":"https://119291.xyz/posts/tinsel-alpha-stealth-model/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/tinsel-alpha-stealth-model/"},"datePublished":"2026-12-08T09:25:00.000Z","dateModified":"2026-12-08T09:25:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"2026 年 12 月 4 日，一个叫 stealth/tinsel-alpha 的模型同时出现在 Vercel AI Gateway 和 OpenRouter 上，免费、1M 上下文、支持工具调用和结构化输出，但没有任何一方说明它是谁训练的。四天之后，也就是今天，OpenRouter 页面上的退役日期到了：Retiring December 8, 2026。 一个真正的新模型发布通常会伴随命名实","keywords":"大模型, Agent, Vercel AI Gateway, OpenRouter"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-08 17:25" pubdate>
+          2026年12月8日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.1k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          18 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>2026 年 12 月 4 日，一个叫 <code>stealth/tinsel-alpha</code> 的模型同时出现在 Vercel AI Gateway 和 OpenRouter 上，免费、1M 上下文、支持工具调用和结构化输出，但没有任何一方说明它是谁训练的。四天之后，也就是今天，OpenRouter 页面上的退役日期到了：<code>Retiring December 8, 2026</code>。</p>
+<p>一个真正的新模型发布通常会伴随命名实验室、技术报告、基准表和一串 PR 稿。Tinsel Alpha 一样都没有：只有网关的上架页面、一份 changelog，以及一条”prompts 和输出可能被保留”的隐私说明。这种”stealth 上架”在 2026 年已经成了固定套路——大厂在正式发布前拿真流量测一轮，代价是把推理成本补贴出去。</p>
+<p>它的价值不在”又一个免费模型”，而在于它把一件事讲得异常直白：<strong>agent 工作流里，规划模型和执行模型应该分开买。</strong></p>
+<h2 id="它是谁：一个没有作者的小模型"><a href="#它是谁：一个没有作者的小模型" class="headerlink" title="它是谁：一个没有作者的小模型"></a>它是谁：一个没有作者的小模型</h2><p>能确认的事实只有这些：</p>
+<ul>
+<li>模型 ID <code>stealth/tinsel-alpha</code>，provider 显示为 “Stealth”，Vercel 模型页上的 headquarters 是一道横杠，即没有登记机构信息（<a target="_blank" rel="noopener" href="https://vercel.com/ai-gateway/models/stealth/tinsel-alpha">Vercel 模型页</a>）</li>
+<li>发布 2026-12-04，以 stealth 预览形式免费开放（<a target="_blank" rel="noopener" href="https://vercel.com/changelog/tinsel-alpha-is-now-available-in-stealth-for-free-on-ai-gateway">Vercel changelog</a>）</li>
+<li>不是开源权重模型：OpenRouter 的模型元数据里 <code>is_open_weight</code> 为 <code>false</code>，<code>hugging_face_id</code> 为空（<a target="_blank" rel="noopener" href="https://openrouter.ai/api/v1/models">OpenRouter 模型 API</a>）</li>
+<li>参数量、训练数据、训练方均未公开</li>
+</ul>
+<p>有第三方媒体在报道里专门点了一句：这是”网关的一次上架，不是某个命名实验室的发布”，changelog、模型页和 Vercel 的推文都没说谁训的（<a target="_blank" rel="noopener" href="https://subagentic.ai/posts/tinsel-alpha-ai-gateway/">subagentic.ai 的报道</a>）。这句话值得抄下来，因为它是判断这类 stealth 模型可信度的第一步——先确认它到底属于谁。</p>
+<h2 id="规格：不像小模型的小模型"><a href="#规格：不像小模型的小模型" class="headerlink" title="规格：不像小模型的小模型"></a>规格：不像小模型的小模型</h2><p>“small model”是官方定位，但规格表一点也不小。下面的数字来自 OpenRouter 的模型元数据接口，可以直接复现：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上下文</td>
+<td>1,048,576（1M）</td>
+</tr>
+<tr>
+<td>最大输出</td>
+<td>943,718 token</td>
+</tr>
+<tr>
+<td>输入模态</td>
+<td>文本、图片、视频、文件（PDF）、音频</td>
+</tr>
+<tr>
+<td>输出模态</td>
+<td>纯文本</td>
+</tr>
+<tr>
+<td>价格</td>
+<td>输入&#x2F;输出均为 0（预览期）</td>
+</tr>
+<tr>
+<td>支持参数</td>
+<td><code>tools</code>、<code>tool_choice</code>、<code>structured_outputs</code>、<code>response_format</code>、<code>reasoning</code>、<code>reasoning_effort</code></td>
+</tr>
+<tr>
+<td>推理</td>
+<td><code>mandatory: true</code>，可用档位仅 <code>max</code>，默认 <code>max</code></td>
+</tr>
+</tbody></table>
+<p>两点值得单独拎出来。</p>
+<p><strong>第一，1M 输入配 94 万输出，这个比例很奇怪。</strong> 长上下文模型的输出上限通常远小于输入上限——长输出的自回归成本很贵，而多数请求也用不完。Tinsel Alpha 把输出上限拉到 94 万，说明它被设计来干”一次性吐出整文件”的活——重写一个长文件、从一坨日志里抽结构、把整份 PDF 转成表格。这跟”高吞吐执行工人”的定位是一致的。</p>
+<p><strong>第二，它的 reasoning 是强制的，而且只有 <code>max</code> 一档。</strong> 这跟”小模型不推理、只执行”的常见印象相反：它内部一定有思考过程，你不能关掉它，也不能调低档位。对调用方意味着两件事——延迟下限被推理吃掉一部分；<code>max_tokens</code> 要给思考内容留预算，不能按纯输出估。</p>
+<h2 id="用法：把规划交给大模型，把执行压给它"><a href="#用法：把规划交给大模型，把执行压给它" class="headerlink" title="用法：把规划交给大模型，把执行压给它"></a>用法：把规划交给大模型，把执行压给它</h2><p>Vercel 给的推荐姿势非常具体：大的推理模型负责拆任务、做方案，Tinsel Alpha 负责局部改代码、调工具、从长文档里捞信息、做校验（<a target="_blank" rel="noopener" href="https://vercel.com/changelog/tinsel-alpha-is-now-available-in-stealth-for-free-on-ai-gateway">changelog</a>）。这个分工在成本上成立的前提是：执行步骤的数量远多于规划步骤；而 agent 工作流恰恰是这样的——一次规划可能拆出几十次读文件、改一行、跑一次检查。</p>
+<p>接入方式覆盖了主流四种协议，这一点比模型本身更实用：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs ts"><span class="hljs-keyword">import</span> &#123; streamText &#125; <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;ai&#x27;</span>;<br><br><span class="hljs-keyword">const</span> result = <span class="hljs-title function_">streamText</span>(&#123;<br>  <span class="hljs-attr">model</span>: <span class="hljs-string">&#x27;stealth/tinsel-alpha&#x27;</span>,<br>  <span class="hljs-attr">prompt</span>: <span class="hljs-string">&#x27;提取源码里所有 TODO 注释和行号&#x27;</span>,<br>&#125;);<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li>Vercel 侧：AI SDK、OpenAI 兼容的 Chat Completions 与 Responses API、Anthropic 兼容的 Messages API，以及 <code>npx vercel ai-gateway setup</code> 之后直接在 Claude Code &#x2F; Codex &#x2F; Cursor 里选它</li>
+<li>OpenRouter 侧：<code>/api/v1/chat/completions</code>、<code>/completions</code>、<code>/messages</code>、<code>/responses</code> 四个端点都通，模型 ID 直接写 <code>stealth/tinsel-alpha</code></li>
+</ul>
+<p>对已经在跑 Claude Code 之类工具的人，这意味着换模型只是改一个字符串——<code>npx vercel ai-gateway setup</code> 之后在 agent 里选 <code>stealth/tinsel-alpha</code> 就行，不需要改代码。</p>
+<h2 id="真实流量暴露了它的用途"><a href="#真实流量暴露了它的用途" class="headerlink" title="真实流量暴露了它的用途"></a>真实流量暴露了它的用途</h2><p>OpenRouter 的模型页会列出”哪些公开应用往这个模型发了最多 token”，这份榜单比任何营销文案都诚实。按页面数据，Tinsel Alpha 上线四天的调用量排名是：</p>
+<ol>
+<li><strong>Hermes Agent</strong>（Nous Research 的开源自改进 agent）——162B token</li>
+<li><strong>omp</strong>——65.6B token</li>
+<li><strong>Nous Research API</strong>——36.9B token</li>
+<li><strong>DeepSeek Harness</strong>——23B token</li>
+<li><strong>ZCode</strong>（z.ai 的编码 agent）——21.4B token</li>
+</ol>
+<p>清一色的 agent 框架，没有一个聊天应用（<a target="_blank" rel="noopener" href="https://openrouter.ai/stealth/tinsel-alpha">OpenRouter 模型页</a>）。四天里单个框架就灌了 1620 亿 token 进去——这个量级说明它被当成循环里的耗材在用，而不是拿来当主力对话模型。同时这也解释了为什么这类 stealth 模型愿意免费：真实 agent 流量是极好的评测集，比任何静态 benchmark 都贵。</p>
+<h2 id="免费的真实代价"><a href="#免费的真实代价" class="headerlink" title="免费的真实代价"></a>免费的真实代价</h2><p>三个必须写清楚的限制：</p>
+<p><strong>不保证零数据留存。</strong> Vercel changelog 原话是 “Tinsel Alpha does not support Zero Data Retention”，模型页补了一句 prompts 和 outputs 可能被 provider 保留。OpenRouter 的说法稍微具体一点：可能被保留、但不用于训练，其余受 Stealth Model Terms 约束。两家口径的差异在于”保留用途”，不在”是否保留”——对处理客户代码、敏感文档的场景，这条线就是不能碰。</p>
+<p><strong>欧盟区域内路由不可用。</strong> OpenRouter 明确写了 <code>stealth/tinsel-alpha</code> 目前不走 EU in-region routing（<a target="_blank" rel="noopener" href="https://openrouter.ai/stealth/tinsel-alpha/llms.txt">llms.txt</a>）。有数据驻留合规要求的团队，这条直接判死。</p>
+<p><strong>它今天下线。</strong> OpenRouter 元数据里的 <code>expiration_date</code> 是 <code>2026-12-08</code>，页面顶部也挂着”Requests stop after this date”。stealth 预览的周期由提供方单方面决定，四天也算一个完整周期。把它写进生产链路的人，要么已经做好了随时切走的准备，要么就等着某个早上开始报 404。</p>
+<h2 id="速度数据互相对不上，这本身是信息"><a href="#速度数据互相对不上，这本身是信息" class="headerlink" title="速度数据互相对不上，这本身是信息"></a>速度数据互相对不上，这本身是信息</h2><p>同一个模型，三处给出的性能数字差了一个数量级：</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>延迟</th>
+<th>吞吐</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vercel 首次报道时</td>
+<td>4.3 s</td>
+<td>125 tok&#x2F;s</td>
+</tr>
+<tr>
+<td>Vercel 模型页（本次抓取）</td>
+<td>2.7 s</td>
+<td>295 tok&#x2F;s</td>
+</tr>
+<tr>
+<td>OpenRouter 模型页（P50）</td>
+<td>13.23 s</td>
+<td>20 tok&#x2F;s</td>
+</tr>
+</tbody></table>
+<p>差异大概率来自测量口径：Vercel 表格里的数字是 provider 自报，OpenRouter 的是自己代理侧量的端到端 P50，中间还叠了推理强制开启带来的思考时间。同一模型能差到这个程度，说明<strong>选模型时看厂商表格没有意义，必须在自己链路上量</strong>——尤其是延迟敏感的场景，13 秒和 2.7 秒是完全不同的产品体验。</p>
+<p>顺带一提，OpenRouter 上这个 provider 的可用性数据是 3 天 99.27%、24 小时 99.58%，而 Vercel 刚上架时 uptime 栏位显示”Not enough data”，现在能显示 100% 了。免费预览期通常伴随排队和限流，这些数字参考价值有限。</p>
+<h2 id="结论：这类模型该怎么看"><a href="#结论：这类模型该怎么看" class="headerlink" title="结论：这类模型该怎么看"></a>结论：这类模型该怎么看</h2><p>Tinsel Alpha 值得关注的不是它本身——它已经下线了——而是它示范的三种做法：</p>
+<p><strong>规划与执行分层，是当下 agent 成本结构里最有效的杠杆。</strong> 大模型每拆一步，执行层要跑十步；把执行层换成便宜两个数量级的模型，总账单立刻掉一个档位。前提是执行层要能扛住工具调用和长上下文，Tinsel Alpha 的规格表就是照这个前提写的。</p>
+<p><strong>网关正在变成模型的真正分发渠道。</strong> 同一个模型 ID 在 Vercel 和 OpenRouter 同时出现，四种协议全兼容，换模型只改字符串。模型本身的品牌在弱化，网关的兼容层在变成事实标准。</p>
+<p><strong>“免费”在 stealth 预览里的含义要精确读。</strong> 价格是 0，代价是数据可能被保留、区域路由缺失、以及随时可能消失。判断一个预览能不能进生产，看的不是价格，是那三行小字。</p>
+<p>最后一个观察：一个四天生命周期的匿名模型，能被 agent 框架用掉几千亿 token，却没有任何人能说出它是谁训的。这说明 2026 年的模型供给侧已经宽到——<strong>你不认识训练方，也能放心把执行层交给它</strong>，只要你不往里面塞不该塞的东西。</p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://vercel.com/ai-gateway/models/stealth/tinsel-alpha">Tinsel Alpha — Vercel AI Gateway 模型页</a></li>
+<li><a target="_blank" rel="noopener" href="https://vercel.com/changelog/tinsel-alpha-is-now-available-in-stealth-for-free-on-ai-gateway">Tinsel Alpha is now available in stealth for free on AI Gateway — Vercel Changelog</a></li>
+<li><a target="_blank" rel="noopener" href="https://openrouter.ai/stealth/tinsel-alpha">Tinsel Alpha — OpenRouter 模型页</a></li>
+<li><a target="_blank" rel="noopener" href="https://openrouter.ai/stealth/tinsel-alpha/llms.txt">Tinsel Alpha — OpenRouter 调用指南（llms.txt）</a></li>
+<li><a target="_blank" rel="noopener" href="https://openrouter.ai/api/v1/models">OpenRouter 模型元数据 API</a></li>
+<li><a target="_blank" rel="noopener" href="https://subagentic.ai/posts/tinsel-alpha-ai-gateway/">Vercel lists stealth model Tinsel Alpha free on AI Gateway — subagentic.ai</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/" class="print-no-link">#大模型</a>
+      
+        <a href="/tags/Agent/" class="print-no-link">#Agent</a>
+      
+        <a href="/tags/Vercel-AI-Gateway/" class="print-no-link">#Vercel AI Gateway</a>
+      
+        <a href="/tags/OpenRouter/" class="print-no-link">#OpenRouter</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由</div>
+      <div>https://119291.xyz/posts/tinsel-alpha-stealth-model/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月8日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026-12-09-github-re-men-cang-ku/" title="2026-12-09 Github热门仓库">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">2026-12-09 Github热门仓库</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/nginx-security-headers/" title="Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑">
+                        <span class="hidden-mobile">Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

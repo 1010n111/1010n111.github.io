@@ -1,0 +1,791 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/nginx-security-headers/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="响应头安全这块有个奇怪的现象：加几行配置的成本几乎为零，但真去配的人不多；而配了的人里，又有一半在某个下午把自己站点搞白屏了。 原因不在”不知道这几个头叫什么”，而在于不知道每个头具体拦什么、什么时候生效、以及哪些配置是不可逆的。下面把四类基础头拆开讲清原理，给一份能直接放进 server &#123;&#125; 的模板，再点出三个最常见的翻车方式。 一、四个基础头，各管一件事X-Content">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑">
+<meta property="og:url" content="https://119291.xyz/posts/nginx-security-headers/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="响应头安全这块有个奇怪的现象：加几行配置的成本几乎为零，但真去配的人不多；而配了的人里，又有一半在某个下午把自己站点搞白屏了。 原因不在”不知道这几个头叫什么”，而在于不知道每个头具体拦什么、什么时候生效、以及哪些配置是不可逆的。下面把四类基础头拆开讲清原理，给一份能直接放进 server &#123;&#125; 的模板，再点出三个最常见的翻车方式。 一、四个基础头，各管一件事X-Content">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-08T09:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T10:39:14.691Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="HTTP">
+<meta property="article:tag" content="Nginx">
+<meta property="article:tag" content="Web 安全">
+<meta property="article:tag" content="响应头">
+<meta property="article:tag" content="CSP">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑","url":"https://119291.xyz/posts/nginx-security-headers/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/nginx-security-headers/"},"datePublished":"2026-12-08T09:15:00.000Z","dateModified":"2026-12-08T09:15:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"响应头安全这块有个奇怪的现象：加几行配置的成本几乎为零，但真去配的人不多；而配了的人里，又有一半在某个下午把自己站点搞白屏了。 原因不在”不知道这几个头叫什么”，而在于不知道每个头具体拦什么、什么时候生效、以及哪些配置是不可逆的。下面把四类基础头拆开讲清原理，给一份能直接放进 server &#123;&#125; 的模板，再点出三个最常见的翻车方式。 一、四个基础头，各管一件事X-Content","keywords":"HTTP, Nginx, Web 安全, 响应头, CSP"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-08 17:15" pubdate>
+          2026年12月8日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.1k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          18 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>响应头安全这块有个奇怪的现象：加几行配置的成本几乎为零，但真去配的人不多；而配了的人里，又有一半在某个下午把自己站点搞白屏了。</p>
+<p>原因不在”不知道这几个头叫什么”，而在于不知道每个头具体拦什么、什么时候生效、以及哪些配置是不可逆的。下面把四类基础头拆开讲清原理，给一份能直接放进 <code>server &#123;&#125;</code> 的模板，再点出三个最常见的翻车方式。</p>
+<h2 id="一、四个基础头，各管一件事"><a href="#一、四个基础头，各管一件事" class="headerlink" title="一、四个基础头，各管一件事"></a>一、四个基础头，各管一件事</h2><h3 id="X-Content-Type-Options：别让浏览器猜类型"><a href="#X-Content-Type-Options：别让浏览器猜类型" class="headerlink" title="X-Content-Type-Options：别让浏览器猜类型"></a>X-Content-Type-Options：别让浏览器猜类型</h3><p>只有一个有效值 <code>nosniff</code>。它在 <a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options">MDN 的说明</a>里分两种情况，值得分开看：</p>
+<ul>
+<li>对 <code>script</code>、<code>style</code> 这类请求，如果服务器返回的 MIME 类型不对（脚本不是 JS 类型、样式不是 <code>text/css</code>），浏览器直接拦掉这个响应；</li>
+<li>对其他响应，浏览器不再靠内容猜类型，而是完全按 <code>Content-Type</code> 走。所以服务器返回 <code>text/plain</code> 的 HTML 片段，就不会被当成网页渲染。</li>
+</ul>
+<p>第二点才是防 XSS 的关键场景：用户上传一段内容是 HTML 的文件，服务器老实告诉你这是 <code>text/plain</code>，浏览器就不会自作聪明把它执行了。第一点则解释了为什么加了 <code>nosniff</code> 之后某些老站点脚本突然不加载——它们的 <code>Content-Type</code> 本来就配错了，只是以前靠嗅探蒙混过关。</p>
+<h3 id="X-Frame-Options：能不能被-iframe-套"><a href="#X-Frame-Options：能不能被-iframe-套" class="headerlink" title="X-Frame-Options：能不能被 iframe 套"></a>X-Frame-Options：能不能被 iframe 套</h3><p>防点击劫持的老方案，值只有两个有用的：<code>DENY</code> 谁都不能嵌，<code>SAMEORIGIN</code> 同源可嵌。<code>ALLOW-FROM</code> 已经废弃，现代浏览器遇到会<a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options">直接忽略整个头</a>，所以别指望它做白名单。</p>
+<p>两个容易被忽略的点：写在 <code>&lt;meta http-equiv&gt;</code> 里完全无效，只认 HTTP 响应头；另外它正在被 CSP 的 <code>frame-ancestors</code> 取代，后者能写来源白名单，能力更强。两个都发不会冲突，老浏览器认前者，新浏览器认后者。</p>
+<h3 id="Referrer-Policy：少漏一点-URL"><a href="#Referrer-Policy：少漏一点-URL" class="headerlink" title="Referrer-Policy：少漏一点 URL"></a>Referrer-Policy：少漏一点 URL</h3><p>控制跳转和加载资源时 <code>Referer</code> 带多少信息。常见值里，<code>strict-origin-when-cross-origin</code> 是折中方案——跨站只带域名不带路径，降级到 HTTP 时干脆不带；<code>no-referrer</code> 最严但会打断某些依赖来源判断的统计和防盗链。</p>
+<p>真正需要它的是带敏感参数的页面：把 token、手机号、内部路径写在 query 里的人，一旦页面里有第三方图片或链接，这些参数就顺着 <code>Referer</code> 出去了。</p>
+<h3 id="Content-Security-Policy：声明式白名单"><a href="#Content-Security-Policy：声明式白名单" class="headerlink" title="Content-Security-Policy：声明式白名单"></a>Content-Security-Policy：声明式白名单</h3><p>CSP 是这些头里唯一算”策略引擎”的：声明脚本、样式、图片、iframe、字体、连接请求各自允许从哪来，浏览器强制执行，因此能挡掉大部分 XSS 和内容注入。它还有个只观察不拦截的版本 <code>Content-Security-Policy-Report-Only</code>，配上报端点后可以先跑一段时间看会拦掉什么。</p>
+<p>写法上有个明确的进化方向：早期靠域名白名单，现在推荐 nonce 或 hash——每次请求给合法脚本发一个随机 nonce，其余内联脚本一律不执行。原因是域名白名单在存在 JSONP 或用户可控上传目录的站点上可以被绕过。CSP 的完整指令集和示例见 <a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">MDN 的 CSP 指南</a>。</p>
+<h2 id="二、其他值得知道的头"><a href="#二、其他值得知道的头" class="headerlink" title="二、其他值得知道的头"></a>二、其他值得知道的头</h2><p>除了上面四个，还有一批头按需上：</p>
+<table>
+<thead>
+<tr>
+<th>头</th>
+<th>作用</th>
+<th>什么时候该加</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Strict-Transport-Security</code></td>
+<td>让浏览器以后只走 HTTPS</td>
+<td>全站 HTTPS 稳定之后</td>
+</tr>
+<tr>
+<td><code>Permissions-Policy</code></td>
+<td>关掉摄像头&#x2F;麦克风&#x2F;定位&#x2F;自动播放等能力</td>
+<td>后台系统基本都该关</td>
+</tr>
+<tr>
+<td><code>Cross-Origin-Opener-Policy</code> &#x2F; <code>Embedder-Policy</code> &#x2F; <code>Resource-Policy</code></td>
+<td>跨源隔离，挡 XS-Leaks</td>
+<td>需要 <code>SharedArrayBuffer</code> 或处理敏感数据时</td>
+</tr>
+<tr>
+<td><code>Cache-Control: no-store</code></td>
+<td>敏感页面不进缓存</td>
+<td>登录页、后台首页、带个人信息的接口</td>
+</tr>
+<tr>
+<td><code>Clear-Site-Data</code></td>
+<td>让浏览器清掉本站 Cookie 和存储</td>
+<td>登出流程</td>
+</tr>
+<tr>
+<td><code>Reporting-Endpoints</code></td>
+<td>声明 CSP 等违规报告的上报地址</td>
+<td>打算收集违规日志时</td>
+</tr>
+</tbody></table>
+<p>反过来,有两个头现在应该主动删掉：</p>
+<p><code>X-XSS-Protection</code> 已经被 <a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-XSS-Protection">MDN 标为废弃</a>，而且不是”没用”这么简单——它自带的 XSS 过滤器在某些页面结构下会<strong>引入</strong> XSS 风险。现代浏览器早就移除了对应实现，留着只是让扫描器少报一条。</p>
+<p><code>X-Powered-By</code> 不是安全头，但暴露技术栈指纹，能删就删。</p>
+<h2 id="三、一份能用的-Nginx-模板"><a href="#三、一份能用的-Nginx-模板" class="headerlink" title="三、一份能用的 Nginx 模板"></a>三、一份能用的 Nginx 模板</h2><p>放进 <code>server &#123;&#125;</code> 块：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs nginx"><span class="hljs-attribute">add_header</span> X-Content-Type-Options nosniff always;<br><span class="hljs-attribute">add_header</span> X-Frame-Options SAMEORIGIN always;<br><span class="hljs-attribute">add_header</span> Referrer-Policy strict-origin-when-cross-origin always;<br><span class="hljs-attribute">add_header</span> Content-Security-Policy <span class="hljs-string">&quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; font-src &#x27;self&#x27;; connect-src &#x27;self&#x27;; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;;&quot;</span> always;<br><br><span class="hljs-attribute">add_header</span> Strict-Transport-Security <span class="hljs-string">&quot;max-age=31536000; includeSubDomains&quot;</span> always;<br><span class="hljs-attribute">add_header</span> Permissions-Policy <span class="hljs-string">&quot;geolocation=(), microphone=(), camera=(), autoplay=(), payment=()&quot;</span> always;<br><br><span class="hljs-attribute">add_header</span> Cross-Origin-Opener-Policy same-origin always;<br><span class="hljs-attribute">add_header</span> Cross-Origin-Embedder-Policy require-corp always;<br><span class="hljs-attribute">add_header</span> Cross-Origin-Resource-Policy same-origin always;<br><br><span class="hljs-comment"># X-XSS-Protection 不要加</span><br><span class="hljs-attribute">server_tokens</span> <span class="hljs-literal">off</span>;<br></code></pre></td></tr></table></figure>
+
+<p>每一行都要能解释清楚为什么在，模板才有意义。几个关键点：</p>
+<p><strong><code>always</code> 不是可选项。</strong> 按 <a target="_blank" rel="noopener" href="https://nginx.org/en/docs/http/ngx_http_headers_module.html">nginx 官方文档</a>，<code>add_header</code> 默认只在 200、201、204、206、301、302、303、304、307、308 这些状态码上加头，4xx、5xx 一律不加。而错误页恰恰是最容易被拿来塞内容的场景。带 <code>always</code>（1.7.5 起支持）才是”所有响应都带”。</p>
+<p><strong>CSP 这一行是保守模板，不是终点。</strong> 用 CDN、第三方统计、内嵌脚本、字体服务的站点照抄会白屏。正确做法是先用 <code>Content-Security-Policy-Report-Only</code> 挂一周，把报出来的源逐个补进白名单，再切成强制执行。</p>
+<p><strong>COOP&#x2F;COEP&#x2F;CORP 三件套不是默认该开的。</strong> <code>Cross-Origin-Embedder-Policy: require-corp</code> 要求所有嵌入资源显式声明允许跨源加载，跨域图片、第三方脚本、外链 iframe 会成片挂掉。它的价值是让页面进入跨源隔离状态，从而能用 <code>SharedArrayBuffer</code> 这类能力（<a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy">MDN 对 COOP 的说明</a>里给了完整判定表）。纯内容站点没必要开。</p>
+<h2 id="四、三个会翻车的坑"><a href="#四、三个会翻车的坑" class="headerlink" title="四、三个会翻车的坑"></a>四、三个会翻车的坑</h2><p><strong>坑一：HSTS 是单向门。</strong> 加上 <code>max-age=31536000</code> 之后，浏览器会在一年内只走 HTTPS 且不允许用户点”继续访问”。如果证书过期、子域名没配好，用户看到的是无法跳过的错误页，你也没法让他们先忍一年。想进 <code>preload</code> 列表还更严格——<code>max-age</code> 至少一年、必须带 <code>includeSubDomains</code>，提交后从 Chrome 移除要等版本更新（<a target="_blank" rel="noopener" href="https://hstspreload.org/">hstspreload.org</a>）。所以顺序应该是：证书稳定 → 短 <code>max-age</code> 试水 → 逐步加长 → 最后才考虑 preload。</p>
+<p>这也解释了为什么 <code>includeSubDomains</code> 要慎用：一旦主域发了这个头，所有子域都得有有效 HTTPS，包括那些你已经忘了的测试子域。</p>
+<p><strong>坑二：nginx 的 <code>add_header</code> 继承规则。</strong> 这个坑的隐蔽性在于它不报错：子级（比如某个 <code>location</code>）只要写了一条 <code>add_header</code>，父级的 <code>add_header</code> 就<strong>全部不再继承</strong>。于是你在 <code>server</code> 层配好的一整套安全头，在某个加了缓存头的 <code>location</code> 里集体消失，扫描器一测全红。nginx 1.29.3 起可以用 <code>add_header_inherit merge</code> 改成追加模式，但更稳的做法是把安全头写进一个 <code>include</code> 片段，每个需要定制头的 <code>location</code> 都显式引用它。</p>
+<p><strong>坑三：把 CORS 当安全头。</strong> <code>Access-Control-Allow-Origin: *</code> 管的是”允许谁读这个响应”，不是”谁能访问这个接口”，它挡不住任何直接请求。真正的前端到后端边界靠的是鉴权、CSRF token 和 <code>SameSite</code> Cookie。安全头做的是纵深防御的一层，不是替代方案。</p>
+<h2 id="五、验收方式"><a href="#五、验收方式" class="headerlink" title="五、验收方式"></a>五、验收方式</h2><p>配完别只信眼睛。命令行 <code>curl -I https://your.site/</code> 看裸响应，再用 <code>curl -I https://your.site/不存在的路径</code> 确认错误页也带上了头——这一步正是检验 <code>always</code> 和继承坑的地方。想更系统一点，可以用 <a target="_blank" rel="noopener" href="https://owasp.org/projects/secure-headers-project/">OWASP 的 Secure Headers Project</a> 提供的清单和校验工具对照，它对每个头都给了推荐值和实现说明。</p>
+<p>安全头属于”配好之后基本不用再动”的那类东西，但前提是配的那一刻真的知道了每条为什么在。照抄模板而不理解，最可能的结局是某个下午花两小时排查一个本可以用 <code>Report-Only</code> 提前发现的白屏。</p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options">X-Content-Type-Options - MDN</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options">X-Frame-Options - MDN</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-XSS-Protection">X-XSS-Protection - MDN</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security">Strict-Transport-Security - MDN</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy">Cross-Origin-Opener-Policy - MDN</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">Content Security Policy (CSP) 指南 - MDN</a></li>
+<li><a target="_blank" rel="noopener" href="https://nginx.org/en/docs/http/ngx_http_headers_module.html">ngx_http_headers_module（add_header &#x2F; add_header_inherit）- nginx</a></li>
+<li><a target="_blank" rel="noopener" href="https://owasp.org/projects/secure-headers-project/">OWASP Secure Headers Project</a></li>
+<li><a target="_blank" rel="noopener" href="https://hstspreload.org/">HSTS Preload Service</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/HTTP/" class="print-no-link">#HTTP</a>
+      
+        <a href="/tags/Nginx/" class="print-no-link">#Nginx</a>
+      
+        <a href="/tags/Web-%E5%AE%89%E5%85%A8/" class="print-no-link">#Web 安全</a>
+      
+        <a href="/tags/%E5%93%8D%E5%BA%94%E5%A4%B4/" class="print-no-link">#响应头</a>
+      
+        <a href="/tags/CSP/" class="print-no-link">#CSP</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Nginx 安全响应头配置：四个基础头，一份能用的模板，和三个会翻车的坑</div>
+      <div>https://119291.xyz/posts/nginx-security-headers/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月8日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/tinsel-alpha-stealth-model/" title="Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Tinsel Alpha：匿名小模型的真实用法，和它今天就要下线的理由</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/wechat-h5-launch-checklist/" title="从 0 上线一套公众号 H5 系统：时间花在哪，哪些「必须认证」其实不必">
+                        <span class="hidden-mobile">从 0 上线一套公众号 H5 系统：时间花在哪，哪些「必须认证」其实不必</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

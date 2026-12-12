@@ -1,0 +1,800 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/subq-savant-vs-deepseek-v41-flash/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="4M token 的上下文窗口，是「把整个仓库塞进去」的许愿，还是等 132 秒才吐出第一个字的代价？SubQ Savant 1.4 和 DeepSeek V4.1 Flash-1017 正好代表两条不同的路：一条改注意力算法，一条压 KV 缓存。下面把两边的官方数字、独立实测和真实账单摆在一起，回答一个问题：什么时候值得吃这 4M。 两边到底是什么先对齐口径，否则不同来源的数字没法放在一起比。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账">
+<meta property="og:url" content="https://119291.xyz/posts/subq-savant-vs-deepseek-v41-flash/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="4M token 的上下文窗口，是「把整个仓库塞进去」的许愿，还是等 132 秒才吐出第一个字的代价？SubQ Savant 1.4 和 DeepSeek V4.1 Flash-1017 正好代表两条不同的路：一条改注意力算法，一条压 KV 缓存。下面把两边的官方数字、独立实测和真实账单摆在一起，回答一个问题：什么时候值得吃这 4M。 两边到底是什么先对齐口径，否则不同来源的数字没法放在一起比。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T06:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T10:39:14.691Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="长上下文">
+<meta property="article:tag" content="SubQ">
+<meta property="article:tag" content="DeepSeek">
+<meta property="article:tag" content="模型选型">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账","url":"https://119291.xyz/posts/subq-savant-vs-deepseek-v41-flash/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/subq-savant-vs-deepseek-v41-flash/"},"datePublished":"2026-12-07T06:20:00.000Z","dateModified":"2026-12-07T06:20:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"4M token 的上下文窗口，是「把整个仓库塞进去」的许愿，还是等 132 秒才吐出第一个字的代价？SubQ Savant 1.4 和 DeepSeek V4.1 Flash-1017 正好代表两条不同的路：一条改注意力算法，一条压 KV 缓存。下面把两边的官方数字、独立实测和真实账单摆在一起，回答一个问题：什么时候值得吃这 4M。 两边到底是什么先对齐口径，否则不同来源的数字没法放在一起比。","keywords":"LLM, 长上下文, SubQ, DeepSeek, 模型选型"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-07 14:20" pubdate>
+          2026年12月7日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.7k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          15 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>4M token 的上下文窗口，是「把整个仓库塞进去」的许愿，还是等 132 秒才吐出第一个字的代价？SubQ Savant 1.4 和 DeepSeek V4.1 Flash-1017 正好代表两条不同的路：一条改注意力算法，一条压 KV 缓存。下面把两边的官方数字、独立实测和真实账单摆在一起，回答一个问题：什么时候值得吃这 4M。</p>
+<h2 id="两边到底是什么"><a href="#两边到底是什么" class="headerlink" title="两边到底是什么"></a>两边到底是什么</h2><p>先对齐口径，否则不同来源的数字没法放在一起比。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>SubQ Savant 1.4</th>
+<th>DeepSeek V4.1 Flash-1017</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上下文</td>
+<td>4,194,304 token（输入输出共享）</td>
+<td>1M token</td>
+</tr>
+<tr>
+<td>最大输出</td>
+<td>官方未单独标注，与输入共享窗口</td>
+<td>384K</td>
+</tr>
+<tr>
+<td>权重</td>
+<td>不开放</td>
+<td>MIT，可本地部署</td>
+</tr>
+<tr>
+<td>多模态</td>
+<td>官方材料未涉及视觉</td>
+<td>原生图像理解</td>
+</tr>
+<tr>
+<td>输入价 &#x2F; 1M</td>
+<td>$0.10</td>
+<td>峰时 $0.30，谷时 $0.15（缓存未命中）</td>
+</tr>
+<tr>
+<td>缓存输入 &#x2F; 1M</td>
+<td>$0.01</td>
+<td>峰时 $0.006，谷时 $0.003</td>
+</tr>
+<tr>
+<td>输出价 &#x2F; 1M</td>
+<td>$0.50</td>
+<td>峰时 $1.20，谷时 $0.60</td>
+</tr>
+<tr>
+<td>推理控制</td>
+<td>常开，low &#x2F; high &#x2F; max</td>
+<td>思考&#x2F;非思考可切，强度 1–100</td>
+</tr>
+</tbody></table>
+<p>Savant 的数据来自 <a target="_blank" rel="noopener" href="https://subq.ai/introducing-subq-savant">Subquadratic 发布公告</a> 和 <a target="_blank" rel="noopener" href="https://subq.ai/pricing">定价页</a>；窗口大小、温度固定为 1、限流（250 请求&#x2F;分钟、5M 输入 token&#x2F;分钟、10 并发）这些细节来自<a target="_blank" rel="noopener" href="https://news.sulat.com/2026/12/07/subq-savant/">独立评测</a>。DeepSeek 一侧来自<a target="_blank" rel="noopener" href="https://api-docs.deepseek.com/quick_start/pricing.md">官方定价与模型说明</a>和 <a target="_blank" rel="noopener" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash">Hugging Face 模型卡</a>。</p>
+<p>容易踩的坑：<code>subq-savant-1.4-free</code> 不是独立免费模型，而是 OpenCode 等渠道的限时免费通道，带额度和速率限制，还标注了非零数据保留（Not ZDR）。免费额度用完只能走付费 API，<a target="_blank" rel="noopener" href="https://news.sulat.com/2026/12/07/subq-savant/">实测者就是在额度耗尽后全程用付费接口跑完的</a>。</p>
+<h2 id="4M-是怎么来的：两条完全不同的技术路线"><a href="#4M-是怎么来的：两条完全不同的技术路线" class="headerlink" title="4M 是怎么来的：两条完全不同的技术路线"></a>4M 是怎么来的：两条完全不同的技术路线</h2><p>Savant 的核心是 SSA（Subquadratic Sparse Attention，次二次稀疏注意力）。它不用固定的滑动窗口或分块稀疏，而是按内容为每个 query 动态挑出真正需要关注的位置，选择过程和注意力计算都随序列长度线性增长，同时保留访问任意远处位置的能力。官方给出的数字是：4M token 时，单注意力层 prefill 的 FLOPs 比稠密 GQA 少 575 倍；128K 时这个数字是 23 倍，差距随长度继续拉大（见<a target="_blank" rel="noopener" href="https://subq.ai/how-ssa-makes-long-context-practical">技术说明</a>）。</p>
+<p>关键在于它是原生可训练的。多数长上下文方案是给训好的稠密模型打稀疏补丁，Savant 直接在百万级序列上训练，让路由和位置表征一起收敛。这是「有效长上下文」和「形式上长窗口」的分界线。</p>
+<p>DeepSeek 走另一条路：不追求把窗口推到极限，而是在 1M 内把成本压到极低。按<a target="_blank" rel="noopener" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash">官方模型卡</a>，552B 主干参数的 MoE 采用因果编码器-解码器结构，prefill 每 token 只激活 8B、decode 激活 16B；CSA2 稀疏注意力按层复用 KV 和 Top-K 索引，主 KV 用 FP4 缓存，把全局 KV 压到 890 字节&#x2F;token，约为上一代的四分之一。换句话说，Savant 省的是注意力计算，DeepSeek 省的是 KV 显存。</p>
+<p>取舍也直白：Savant 敢说 4M，代价是私有实现、没有权重、没有视觉；DeepSeek 只到 1M，但开源、多模态、便宜。</p>
+<h2 id="官方数字-vs-实测数字"><a href="#官方数字-vs-实测数字" class="headerlink" title="官方数字 vs 实测数字"></a>官方数字 vs 实测数字</h2><p>Subquadratic 宣称 Savant 在 4M 输入下首 token 45.00 秒、1M 下 10.28 秒，输出吞吐 386 tokens&#x2F;s。独立评测作者在同一台普通机器（4 核 16GB）上实测：</p>
+<ul>
+<li>首 token 等待：128K 约 3.3 秒，1M 约 47 秒（官方称 10.28 秒），3.5M 约 132 秒；</li>
+<li>输出速度：57–109 tokens&#x2F;s，官方称 386；</li>
+<li>藏针测试：从 128K 到 3.5M，三轮问题（代号、跨文档拼接、多份配额求和）全部答对。</li>
+</ul>
+<p>官方没有夸大能力，是速度没兑现。等待时间随输入线性爬升，这和 SSA 的线性复杂度是一致的；那个 10.28 秒更像特定 batch 和缓存条件下的最好情况。</p>
+<p>顺带一提，同一批测试里 DeepSeek V4.1 Flash 在 128K 的首 token 是 4.8 秒、512K 是 13.3 秒，输出 128–130 tokens&#x2F;s，比 Savant 快，但长上下文能力只到 1M。</p>
+<h2 id="账怎么算"><a href="#账怎么算" class="headerlink" title="账怎么算"></a>账怎么算</h2><p>纯按 token 单价，Savant 在超大输入时更便宜：塞满 4M 只要 $0.40，同样的量在 DeepSeek 峰时约 $1.20、谷时约 $0.60。输出侧 $0.50 也低于 DeepSeek 的 $0.60–$1.20。</p>
+<p>但账单不能只看单价，有两个隐藏项。</p>
+<p>一是 Savant 推理常开，思考 token 按输出计费。一次「就写个小脚本」的任务，可能先烧掉几千个不可见的推理 token。</p>
+<p>二是缓存输入反过来了。DeepSeek 缓存命中低至 $0.003–$0.006，Savant 是 $0.01。多轮对话、反复追问同一批文档的场景，DeepSeek 更省。</p>
+<p>真正决定成本的是任务形态，不是谁单价低。这一点在下面这个实验里体现得特别清楚。</p>
+<h2 id="最有价值的一条经验：别用大窗口替代检索"><a href="#最有价值的一条经验：别用大窗口替代检索" class="headerlink" title="最有价值的一条经验：别用大窗口替代检索"></a>最有价值的一条经验：别用大窗口替代检索</h2><p>评测者把 1.35M token 的 Django 源码做成了两组对照：一组通过 OpenCode 让模型自己搜索、读文件；一组把全量源码直接塞进一个 prompt。同样是 13 个问题。</p>
+<ul>
+<li>搜索：13&#x2F;13 全对，约 1 分钟，花费不到 2 美分；</li>
+<li>全量塞入：10&#x2F;13，约 10 分钟，输入成本约 14 美分。</li>
+</ul>
+<p>三个错的全是计数类问题：某个文件里有多少个类、有多少个 <code>SECURE_</code> 设置、整棵树里有多少个 <code>Exception</code> 子类。读得再多，也不是数得准。这个结论对所有长上下文模型都成立：窗口大不等于该把窗口填满，能搜索的任务就让 agent 去搜索。</p>
+<h2 id="选型建议"><a href="#选型建议" class="headerlink" title="选型建议"></a>选型建议</h2><p>日常写脚本、调试、看图改代码、私有化部署，用 DeepSeek V4.1 Flash。1M 已远超绝大多数业务需求，MIT 权重能自己跑，<a target="_blank" rel="noopener" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017">1017 版本在 DeepSWE v1.1 上拿到 77.0</a>，输出也更短更省。</p>
+<p>一次性通读整个仓库、几百份合同或财报做跨文档串联、超长 agent 历史，用 SubQ Savant 1.4。RULER@4M 92.6、AA-LCR 84.5 是实打实的长上下文成绩，代价是一分钟起步的等待，以及纯文本、不可私有化这两条硬约束。</p>
+<p>也可以混合路由：DeepSeek 负责写、跑、迭代；Savant 负责全局通读，产出一份跨文件约束规范给前者执行。这不算折中，是分工。</p>
+<p>最后一个提醒：两家公布的基准不要直接对撞。Savant 的 DeepSWE 66.4 未注明版本，DeepSeek 报的是 DeepSWE v1.1，口径不同；Savant 的 RULER@4M 也没有其他家可比的对象，因为别家根本没有 4M 窗口。看趋势可以，当成同一把尺子就错了。</p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://subq.ai/introducing-subq-savant">Introducing SubQ Savant, an Ultra-Long Context Reasoning Model</a></li>
+<li><a target="_blank" rel="noopener" href="https://subq.ai/how-ssa-makes-long-context-practical">How SSA Makes Long Context Practical</a></li>
+<li><a target="_blank" rel="noopener" href="https://subq.ai/pricing">SubQ Savant 定价与基准</a></li>
+<li><a target="_blank" rel="noopener" href="https://news.sulat.com/2026/12/07/subq-savant/">SubQ Savant 1.4 tested: 4M-token window, speed and price（Sulat）</a></li>
+<li><a target="_blank" rel="noopener" href="https://api-docs.deepseek.com/quick_start/pricing.md">DeepSeek Models &amp; Pricing</a></li>
+<li><a target="_blank" rel="noopener" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash">DeepSeek-V4.1-Flash 模型卡</a></li>
+<li><a target="_blank" rel="noopener" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017">DeepSeek-V4.1-Flash-1017 模型卡</a></li>
+<li><a target="_blank" rel="noopener" href="https://api-docs.deepseek.com/news/news261017/">DeepSeek-V4.1-Flash-1017 发布公告</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/LLM/" class="print-no-link">#LLM</a>
+      
+        <a href="/tags/%E9%95%BF%E4%B8%8A%E4%B8%8B%E6%96%87/" class="print-no-link">#长上下文</a>
+      
+        <a href="/tags/SubQ/" class="print-no-link">#SubQ</a>
+      
+        <a href="/tags/DeepSeek/" class="print-no-link">#DeepSeek</a>
+      
+        <a href="/tags/%E6%A8%A1%E5%9E%8B%E9%80%89%E5%9E%8B/" class="print-no-link">#模型选型</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账</div>
+      <div>https://119291.xyz/posts/subq-savant-vs-deepseek-v41-flash/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/hutool-aiutil-one-line-llm/" title="Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/passwordless-microsoft-account-rdp/" title="无密码 Microsoft 账户为何登不上远程桌面：原因、验证与三条可行路线">
+                        <span class="hidden-mobile">无密码 Microsoft 账户为何登不上远程桌面：原因、验证与三条可行路线</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

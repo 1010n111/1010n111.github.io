@@ -1,0 +1,776 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/hutool-aiutil-one-line-llm/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="Hutool 的 AI 封装叫 AIUtil，AIUtil.chat(config, prompt) 能把一次大模型调用压成一行。这一行的确省事，但它到底省掉什么、又在哪儿停住，值得把 API 摊开看一遍。下面的事实来自 Hutool 官方文档、5.8.48 的 Javadoc 和 Maven Central 元数据。 它是什么，什么时候出现的hutool-ai 是 5.8.38 加入的模块，5.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事">
+<meta property="og:url" content="https://119291.xyz/posts/hutool-aiutil-one-line-llm/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="Hutool 的 AI 封装叫 AIUtil，AIUtil.chat(config, prompt) 能把一次大模型调用压成一行。这一行的确省事，但它到底省掉什么、又在哪儿停住，值得把 API 摊开看一遍。下面的事实来自 Hutool 官方文档、5.8.48 的 Javadoc 和 Maven Central 元数据。 它是什么，什么时候出现的hutool-ai 是 5.8.38 加入的模块，5.">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T06:28:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T10:39:14.691Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="Java">
+<meta property="article:tag" content="Hutool">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="AIUtil">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事","url":"https://119291.xyz/posts/hutool-aiutil-one-line-llm/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/hutool-aiutil-one-line-llm/"},"datePublished":"2026-12-07T06:28:00.000Z","dateModified":"2026-12-07T06:28:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"Hutool 的 AI 封装叫 AIUtil，AIUtil.chat(config, prompt) 能把一次大模型调用压成一行。这一行的确省事，但它到底省掉什么、又在哪儿停住，值得把 API 摊开看一遍。下面的事实来自 Hutool 官方文档、5.8.48 的 Javadoc 和 Maven Central 元数据。 它是什么，什么时候出现的hutool-ai 是 5.8.38 加入的模块，5.","keywords":"Java, Hutool, 大模型, AIUtil"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-07 14:28" pubdate>
+          2026年12月7日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          13 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Hutool 的 AI 封装叫 <code>AIUtil</code>，<code>AIUtil.chat(config, prompt)</code> 能把一次大模型调用压成一行。这一行的确省事，但它到底省掉什么、又在哪儿停住，值得把 API 摊开看一遍。下面的事实来自 Hutool 官方文档、5.8.48 的 Javadoc 和 Maven Central 元数据。</p>
+<h2 id="它是什么，什么时候出现的"><a href="#它是什么，什么时候出现的" class="headerlink" title="它是什么，什么时候出现的"></a>它是什么，什么时候出现的</h2><p><code>hutool-ai</code> 是 5.8.38 加入的模块，<a target="_blank" rel="noopener" href="https://newreleases.io/project/github/chinabugotech/hutool/release/5.8.38">5.8.38 的 Release Notes</a> 里写的是「【ai】增加 hutool-ai 模块，对 AI 大模型的封装实现（pr#3937@Github）」，发布日期 2025-05-13。</p>
+<p><a target="_blank" rel="noopener" href="https://repo1.maven.org/maven2/cn/hutool/hutool-ai/maven-metadata.xml">Maven Central 的 hutool-ai 元数据</a>显示版本从 5.8.38 起步，最新是 <strong>5.8.48</strong>（元数据最后更新 2026-10-09），<code>hutool-all</code> 同步在 5.8.48。只想要 AI 能力，单独引这一个模块就够，不必拉全量 <code>hutool-all</code>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>cn.hutool<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>hutool-ai<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>5.8.48<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br></code></pre></td></tr></table></figure>
+
+<h2 id="一行长什么样"><a href="#一行长什么样" class="headerlink" title="一行长什么样"></a>一行长什么样</h2><p>官方 <a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIUtil/">AIUtil 文档</a>给的最短示例：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">String</span> <span class="hljs-variable">chat</span> <span class="hljs-operator">=</span> AIUtil.chat(<br>    <span class="hljs-keyword">new</span> <span class="hljs-title class_">AIConfigBuilder</span>(ModelName.DEEPSEEK.getValue())<br>        .setApiKey(<span class="hljs-string">&quot;your key&quot;</span>)<br>        .build(),<br>    <span class="hljs-string">&quot;写一首赞美我的诗&quot;</span>);<br></code></pre></td></tr></table></figure>
+
+<p>多轮对话传入消息列表，<code>Message</code> 有 <code>role</code> 和 <code>content</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs java">List&lt;Message&gt; messages = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>messages.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Message</span>(<span class="hljs-string">&quot;system&quot;</span>, <span class="hljs-string">&quot;你是财神爷，只会说“我是财神”&quot;</span>));<br>messages.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Message</span>(<span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;你是谁啊？&quot;</span>));<br><span class="hljs-type">String</span> <span class="hljs-variable">chat</span> <span class="hljs-operator">=</span> AIUtil.chat(config, messages);<br></code></pre></td></tr></table></figure>
+
+<p>再往下走一层，可以拿具体厂商的服务接口，调用通用对话之外的东西。以 DeepSeek 为例，<a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/DeepSeekService/">DeepSeekService 文档</a>里有 <code>beta()</code>、<code>models()</code>、<code>balance()</code> 三个方法，分别对应测试模型、列模型、查余额：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">DeepSeekService</span> <span class="hljs-variable">svc</span> <span class="hljs-operator">=</span> AIUtil.getAIService(config, DeepSeekService.class);<br>System.out.println(svc.balance());<br></code></pre></td></tr></table></figure>
+
+<p>配置项的完整面在 <a target="_blank" rel="noopener" href="https://plus.hutool.cn/apidocs/cn/hutool/ai/core/AIConfig.html">AIConfig Javadoc</a>：<code>apiKey</code>、<code>apiUrl</code>、<code>model</code>、<code>additionalConfig</code>（可以塞 <code>temperature</code>、<code>max_tokens</code> 这类透传参数），以及 <code>timeout</code>&#x2F;<code>readTimeout</code>（5.8.39 起）和 <code>proxy</code>（5.8.42 起）。</p>
+<h2 id="支持面：7-个厂商枚举，便捷方法按版本陆续补齐"><a href="#支持面：7-个厂商枚举，便捷方法按版本陆续补齐" class="headerlink" title="支持面：7 个厂商枚举，便捷方法按版本陆续补齐"></a>支持面：7 个厂商枚举，便捷方法按版本陆续补齐</h2><p><a target="_blank" rel="noopener" href="https://plus.hutool.cn/apidocs/cn/hutool/ai/ModelName.html">ModelName 枚举</a>里有 7 个值：<code>HUTOOL</code>、<code>DEEPSEEK</code>、<code>OPENAI</code>、<code>DOUBAO</code>、<code>GROK</code>、<code>OLLAMA</code>、<code>GEMINI</code>。但 <code>AIUtil</code> 上对应的便捷 getter 不是同一批加的：</p>
+<ul>
+<li>DeepSeek、豆包、Grok、OpenAI：5.8.38 就有；</li>
+<li><code>getHutoolService()</code>：5.8.39；</li>
+<li><code>getGeminiService()</code>：5.8.43；</li>
+<li>Ollama：有 <code>OllamaConfig</code>、<code>OllamaService</code> 和 <code>ModelName.OLLAMA</code>，<strong>没有</strong> <code>AIUtil.getOllamaService()</code>，得用 <code>AIUtil.getAIService(config, OllamaService.class)</code> 拿。</li>
+</ul>
+<p>版本差异在<a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/ai/">官方模块概述页</a>里也能看出来——它只写了「支持 DeepSeek、OpenAI、Grok 和豆包等主流 AI 大模型」，Gemini 和 Ollama 都没提，<code>/pages/OllamaService/</code> 这个文档地址干脆是 404。文档落后于代码，选版本时别只看概述页。</p>
+<h2 id="它替你省掉的"><a href="#它替你省掉的" class="headerlink" title="它替你省掉的"></a>它替你省掉的</h2><ul>
+<li>HTTP 客户端、鉴权头拼装、JSON 编解码；</li>
+<li>各家不一样的请求体和响应结构（OpenAI 系、豆包、Gemini 的字段并不一致）；</li>
+<li>服务发现：<a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIServiceFactory/">AIServiceFactory</a> 用 Java SPI 加载 provider，想接新厂商就实现 <code>AIServiceProvider</code>，在 <code>META-INF/services/cn.hutool.ai.core.AIServiceProvider</code> 里注册，<code>getServiceName()</code> 对上配置里的 <code>modelName</code> 就行；</li>
+<li>配置的链式构造，<a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIConfigBuilder/">AIConfigBuilder</a> 的 setter 全部返回 <code>this</code>。</li>
+</ul>
+<p>这几件事自己写一遍大概两三百行，还要为每个厂商写一遍。AIUtil 把它们收成一个静态类，这是它真正的价值。</p>
+<h2 id="它刻意不做的"><a href="#它刻意不做的" class="headerlink" title="它刻意不做的"></a>它刻意不做的</h2><p>核心接口 <a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIService/">AIService</a> 只有两个方法：<code>chat(String prompt)</code> 和 <code>chat(List&lt;Message&gt;)</code>，同步返回整段字符串。由此可以推出它没有的东西：</p>
+<ul>
+<li>对话侧没有流式输出（厂商服务接口另有回调式方法，比如掘金那篇<a target="_blank" rel="noopener" href="https://juejin.cn/post/7569083501258686473">实测文</a>里 Ollama 的 <code>generate(prompt, callback)</code>）；</li>
+<li>没有 tool calling、RAG、会话记忆管理、重试与限流、成本统计、链路追踪；</li>
+<li>超时和代理可配，但重试、降级、多 key 轮询得自己在外面包一层。</li>
+</ul>
+<p>这些不是缺陷，是定位。它替掉的是 OkHttp + Jackson 那层胶水，不是 Spring AI 或 <a target="_blank" rel="noopener" href="https://github.com/langchain4j/langchain4j">LangChain4j</a> 那层框架。要做流式聊天窗口、函数调用、带记忆的多轮会话，就直接上框架，别在 <code>AIUtil</code> 上搭脚手架。</p>
+<h2 id="适合什么场景"><a href="#适合什么场景" class="headerlink" title="适合什么场景"></a>适合什么场景</h2><ul>
+<li>内部工具、脚本、定时任务里做总结、分类、改写，一次调用拿结果；</li>
+<li>已经在用 Hutool 的后台系统想加一个「AI 生成」按钮，不想为此引入整套框架；</li>
+<li>需要在几个厂商之间切换，但只用到最简单的一问一答。</li>
+</ul>
+<p>反过来，如果需求清单里出现「打字机效果」「让模型调我们自己的接口」「记住上一轮聊了什么」，这篇的结论就不适用了。</p>
+<h2 id="一个绕不开的问题：供应链"><a href="#一个绕不开的问题：供应链" class="headerlink" title="一个绕不开的问题：供应链"></a>一个绕不开的问题：供应链</h2><p>2025 年 2 月，Hutool 的仓库从开源组织 Dromara 迁到贵州不够科技（chinabugotech）名下，贡献者被大量移除、README 被修改。<a target="_blank" rel="noopener" href="https://cloud.tencent.com/developer/article/2692516">腾讯云社区的一篇文章</a>把 Hutool 和后来的 Alist、LNMP 放在「开源投毒案例」里讲；GitHub 上也有 <a target="_blank" rel="noopener" href="https://github.com/chinabugotech/hutool/issues/3964">issue #3964</a> 在讨论同一件事。</p>
+<p>这些是社区争议和第三方报道，目前没有公开证据把具体问题指到 <code>hutool-ai</code> 这个模块上，Hutool 方面也没有公开承认过相关指控。但对使用者来说，动作是一样的：锁版本、升级时看 diff、有内网仓库就留一份自己的镜像。这不是针对某个项目，引入任何被收购的开源依赖都该这么办。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li><code>hutool-ai</code> 5.8.38 引入，当前最新 5.8.48；<code>AIUtil.chat(config, prompt)</code> 确实是「一行」；</li>
+<li><code>ModelName</code> 有 7 个厂商，但 <code>AIUtil</code> 的便捷方法按 5.8.38 &#x2F; 5.8.39 &#x2F; 5.8.43 分批补齐，Ollama 只能走 <code>getAIService</code>；</li>
+<li>它省掉的是 HTTP、鉴权、编解码、厂商差异和 SPI 注册，这些是实打实的胶水；</li>
+<li>它不做流式、函数调用、记忆、重试和可观测性，这些交给 Spring AI &#x2F; LangChain4j；</li>
+<li>Hutool 归属变更带来的争议属于供应链审查范畴，与模块功能无关，但同样是决策的一部分。</li>
+</ul>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/ai/">Hutool AI 模块概述</a></li>
+<li><a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIUtil/">AI封装-AIUtil</a></li>
+<li><a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIConfigBuilder/">AI配置Builder-AIConfigBuilder</a></li>
+<li><a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIService/">AI核心服务-AIService</a></li>
+<li><a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/AIServiceFactory/">AI核心工厂-AIServiceFactory</a></li>
+<li><a target="_blank" rel="noopener" href="https://doc.hutool.cn/pages/DeepSeekService/">DeepSeek服务-DeepSeekService</a></li>
+<li><a target="_blank" rel="noopener" href="https://plus.hutool.cn/apidocs/cn/hutool/ai/AIUtil.html">AIUtil Javadoc (5.8.48)</a></li>
+<li><a target="_blank" rel="noopener" href="https://plus.hutool.cn/apidocs/cn/hutool/ai/core/AIConfig.html">AIConfig Javadoc (5.8.48)</a></li>
+<li><a target="_blank" rel="noopener" href="https://plus.hutool.cn/apidocs/cn/hutool/ai/ModelName.html">ModelName Javadoc (5.8.48)</a></li>
+<li><a target="_blank" rel="noopener" href="https://repo1.maven.org/maven2/cn/hutool/hutool-ai/maven-metadata.xml">Maven Central: cn.hutool:hutool-ai</a></li>
+<li><a target="_blank" rel="noopener" href="https://newreleases.io/project/github/chinabugotech/hutool/release/5.8.38">Hutool 5.8.38 Release Notes</a></li>
+<li><a target="_blank" rel="noopener" href="https://juejin.cn/post/7569083501258686473">被卖的 Hutool 出 AI 模块了！它如何让 Java 调用大模型变得如此简单？</a></li>
+<li><a target="_blank" rel="noopener" href="https://cloud.tencent.com/developer/article/2692516">软件供应链之开源投毒案例</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/chinabugotech/hutool/issues/3964">hutool issue #3964</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/langchain4j/langchain4j">LangChain4j</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Java/" class="print-no-link">#Java</a>
+      
+        <a href="/tags/Hutool/" class="print-no-link">#Hutool</a>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/" class="print-no-link">#大模型</a>
+      
+        <a href="/tags/AIUtil/" class="print-no-link">#AIUtil</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Hutool AIUtil 能省多少：一行代码调大模型，以及它刻意不做的事</div>
+      <div>https://119291.xyz/posts/hutool-aiutil-one-line-llm/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/dsh-0-2-3-alpha-4/" title="DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/subq-savant-vs-deepseek-v41-flash/" title="4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账">
+                        <span class="hidden-mobile">4M 上下文能不能当生产力？SubQ Savant 1.4 与 DeepSeek V4.1 Flash 的选型账</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,758 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/argus-windows-task-manager-rust-gpui/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="电脑卡的时候，你打开任务管理器，CPU 已经回落到 12%。刚才到底是谁吃的资源，系统不告诉你。 Argus 想解决的就是这件事。项目 2026 年 10 月 12 日建仓，10 月 16 日发第一个版本，到写这篇时 GitHub 上已经有 7,582 个 Star、258 个 Fork（GitHub API 实时读数）。官方站点 11 月 28 日的快照还写着 3.1K Star，一周多翻了一倍">
+<meta property="og:type" content="article">
+<meta property="og:title" content="又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强">
+<meta property="og:url" content="https://119291.xyz/posts/argus-windows-task-manager-rust-gpui/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="电脑卡的时候，你打开任务管理器，CPU 已经回落到 12%。刚才到底是谁吃的资源，系统不告诉你。 Argus 想解决的就是这件事。项目 2026 年 10 月 12 日建仓，10 月 16 日发第一个版本，到写这篇时 GitHub 上已经有 7,582 个 Star、258 个 Fork（GitHub API 实时读数）。官方站点 11 月 28 日的快照还写着 3.1K Star，一周多翻了一倍">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T07:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T10:39:14.691Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="Rust">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="开源">
+<meta property="article:tag" content="任务管理器">
+<meta property="article:tag" content="GPUI">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强","url":"https://119291.xyz/posts/argus-windows-task-manager-rust-gpui/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/argus-windows-task-manager-rust-gpui/"},"datePublished":"2026-12-07T07:05:00.000Z","dateModified":"2026-12-07T07:05:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"电脑卡的时候，你打开任务管理器，CPU 已经回落到 12%。刚才到底是谁吃的资源，系统不告诉你。 Argus 想解决的就是这件事。项目 2026 年 10 月 12 日建仓，10 月 16 日发第一个版本，到写这篇时 GitHub 上已经有 7,582 个 Star、258 个 Fork（GitHub API 实时读数）。官方站点 11 月 28 日的快照还写着 3.1K Star，一周多翻了一倍","keywords":"Rust, Windows, 开源, 任务管理器, GPUI"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-07 15:05" pubdate>
+          2026年12月7日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          16 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>电脑卡的时候，你打开任务管理器，CPU 已经回落到 12%。刚才到底是谁吃的资源，系统不告诉你。</p>
+<p>Argus 想解决的就是这件事。项目 2026 年 10 月 12 日建仓，10 月 16 日发第一个版本，到写这篇时 GitHub 上已经有 <strong>7,582 个 Star</strong>、258 个 Fork（<a target="_blank" rel="noopener" href="https://api.github.com/repos/Ray-lea/Argus">GitHub API</a> 实时读数）。官方站点 11 月 28 日的快照还写着 3.1K Star，一周多翻了一倍。</p>
+<h2 id="先把历史记录补上"><a href="#先把历史记录补上" class="headerlink" title="先把历史记录补上"></a>先把历史记录补上</h2><p>Windows 自带的任务管理器只有「此刻」。Argus 默认保留最近 30 天的曲线，历史页可以选时间范围，再点曲线上的任意时刻，下方列出那会儿最忙的进程（<a target="_blank" rel="noopener" href="https://argustask.com/">官网功能说明</a>）。</p>
+<p>排查「昨天下午三点电脑特别卡」这种问题，靠的就是这个。CPU、内存、磁盘、网络、GPU 的曲线都在，也能看到当时的进程排行。</p>
+<p>这功能不新鲜，资源监视器、Perfmon 都能做，但那些工具要么得提前开好计数器，要么得会读日志。拖时间轴看，是另一种门槛。</p>
+<h2 id="拖进去，查谁锁着文件"><a href="#拖进去，查谁锁着文件" class="headerlink" title="拖进去，查谁锁着文件"></a>拖进去，查谁锁着文件</h2><p>删文件提示「正在被另一个程序使用」，系统不告诉你哪个程序。Argus 的做法是把文件或文件夹直接拖进窗口，列出占用它的进程，可以顺手结束（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus">README</a>）。</p>
+<p>端口同理。连接页能按端口搜索，同时列出监听方和连接方，还能直接断开。本地起了服务发现 8080 被占，以前要 <code>netstat -ano</code> 再对 PID，现在搜索框里敲个 8080。</p>
+<p>这两项系统任务管理器都没有，得开资源监视器。</p>
+<h2 id="其他该有的"><a href="#其他该有的" class="headerlink" title="其他该有的"></a>其他该有的</h2><ul>
+<li>进程按应用、进程树、列表三种视图切换，支持多选和批量结束、批量调优先级</li>
+<li>CPU 分每核心显示，性能核与能效核分开筛；有温度、功耗、频率</li>
+<li>磁盘详情有健康度、剩余寿命、SMART 属性</li>
+<li>服务可改启动类型，启动项可启停删除，非系统的登录&#x2F;开机计划任务也列出来</li>
+<li>优先级和效率模式可以存成规则，程序下次启动自动套用</li>
+<li>托盘图标、桌面监控、任务栏监控常驻显示读数</li>
+<li>Mica 材质、跟随系统强调色、深浅主题，界面支持 9 种语言</li>
+</ul>
+<h2 id="没有-WebView"><a href="#没有-WebView" class="headerlink" title="没有 WebView"></a>没有 WebView</h2><p>Argus 早期的界面是 Tauri + SolidJS + WebView2，v0.4.0 整体迁到 Rust + GPUI Kit 原生栈（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/changelog/zh-CN.md">更新日志</a>）。数据直接从 NT 和 Win32 接口读，窗口用 Direct3D 11 画、DirectComposition 合成。</p>
+<p>落到手感上就是刷新方式不同：任务管理器每次采样跳一格曲线，Argus 按显示器刷新率平移曲线，165Hz 屏上就是 165 次每秒的连续移动（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/docs/architecture/README.md">架构文档</a>）。</p>
+<p>性能这块官方给了一组对比：从 CPU 性能页切回进程页，Argus 中位 92 毫秒，系统任务管理器 1,405 毫秒。数据出自官网自带的<a target="_blank" rel="noopener" href="https://argustask.com/benchmarks/windows-interaction.json">可复现基准</a>，口径是他们自己测的，当作量级参考比较合适，别当第三方评测。</p>
+<h2 id="架构里几个值得抄的细节"><a href="#架构里几个值得抄的细节" class="headerlink" title="架构里几个值得抄的细节"></a>架构里几个值得抄的细节</h2><p><strong>采样线程产出不可变 <code>Arc</code>，直接交给界面层。</strong> 视图模型用零拷贝索引组织进程分组和树，不逐拍序列化 JSON，也不逐行克隆进程，排序状态和行选择还能保住。对每秒刷新一次、几百个进程的列表来说，这个设计决定了会不会 GC 抖动。</p>
+<p><strong>改进程之前核对 PID 加创建时间。</strong> PID 会被复用，只按 PID 结束进程，可能杀错刚启动的新进程。这是一个很小但很容易漏的检查，Argus 连创建时间为零的情况也做了处理。</p>
+<p><strong>更新包双签名。</strong> 应用内更新除了 Minisign 的 Ed25519，v0.8.0 起加了 ML-DSA-65（FIPS 204）后量子签名，签名对象绑定文件种类、版本号和 SHA-512 摘要，换个版本或换个架构都不能用。目前后量子签名只校验并写日志，后续版本才会强制两者都通过。</p>
+<p><strong>特权服务和驱动是分开的。</strong> 需要内核权限的传感器读数走独立 Windows 服务，加载固定的 PawnIO 模块；普通权限就能看全部进程，缺数据的位置标「未知」而不是编一个值。</p>
+<h2 id="MCP-已经有了，顺手改一条过期信息"><a href="#MCP-已经有了，顺手改一条过期信息" class="headerlink" title="MCP 已经有了，顺手改一条过期信息"></a>MCP 已经有了，顺手改一条过期信息</h2><p>原文说 MCP 支持还只在开发版、作者没发版。这条现在过期了：<strong>v0.8.0 于 2026 年 12 月 5 日发布，AI 访问正式落地</strong>（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/changelog/zh-CN.md">更新日志</a>）。</p>
+<p>开关在设置页的「AI 访问」，默认关闭。开启后 Argus 建一个只允许当前 Windows 用户访问的命名管道，AI 客户端以 stdio 方式拉起 <code>argus.exe --mcp</code>，通过 10 个只读工具查询系统概况、进程、历史读数与事件、服务与启动项。查询用的是最近一次采样，不会让 Argus 额外采一次样。</p>
+<p>边界写得很清楚：不能结束进程、不能改服务或设置；返回内容不含命令行、窗口标题、运行账户，不含网络连接、IP、MAC 和硬件序列号，路径里的用户目录用环境变量或占位符替换（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/ai-access.md">AI 访问文档</a>）。用云端模型时，查询结果还是会发给模型服务商，这点作者提示了要自己确认。</p>
+<p>于是那句「帮我看看昨天下午为什么变卡」现在真的能问。</p>
+<h2 id="替换-Ctrl-Shift-Esc-是怎么做的"><a href="#替换-Ctrl-Shift-Esc-是怎么做的" class="headerlink" title="替换 Ctrl+Shift+Esc 是怎么做的"></a>替换 Ctrl+Shift+Esc 是怎么做的</h2><p>不是改系统文件，是走 IFEO：固定修改 <code>HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe</code> 的 <code>Debugger</code> 值，指向 <code>Argus Privileged</code> 目录里的启动器（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/docs/architecture/task-manager.md">替换机制文档</a>）。</p>
+<p>几个防守点做得比较克制：发现已有 Debugger（包括空值）、UseFilter 或子项时直接拒绝启用，并在状态里说明撞到了哪一项；启动器只为授权账户启动 Argus，其他账户回落到系统任务管理器；随时可以关闭替换并恢复。</p>
+<h2 id="用之前要知道的"><a href="#用之前要知道的" class="headerlink" title="用之前要知道的"></a>用之前要知道的</h2><p><strong>没有 Authenticode 签名。</strong> 正式发布用的是未签署的文件，Windows SmartScreen 会拦一下。免费签名由 SignPath 提供，目前接入了测试签名。作者建议从官网下载并核对 SHA-256，仓库里也确实提供了 <code>SHA256SUMS.txt</code>。</p>
+<p><strong>许可证是 AGPL-3.0-or-later。</strong> 自用没影响，想拿它改一个闭源产品卖，就要看 AGPL 的条款了。</p>
+<p><strong>传感器数据看硬件。</strong> CPU 温度、功耗这类读数依赖 PawnIO 驱动和硬件支持范围，ARM64 上暂时没有内核传感器，笔记本上能读到什么也得看型号。</p>
+<p><strong>系统要求写明了。</strong> Windows 10 22H2（内部版本 19045）及以上，需要支持 DirectX 11 的显卡和驱动，x64 和 ARM64 都提供安装包。</p>
+<p>x64 安装包 8.87 MiB，免安装版是单文件 30.81 MiB（<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/releases/tag/v0.7.0">Release 资产列表</a>），两种装法共用设置和历史数据。</p>
+<h2 id="值不值得装"><a href="#值不值得装" class="headerlink" title="值不值得装"></a>值不值得装</h2><p>如果你只是想看看 CPU 占用，系统任务管理器够用，装这个是浪费。</p>
+<p>如果你经常干这几件事——查端口、查文件占用、事后复盘卡顿、调进程优先级——那它省下的时间是从「再开三个工具」里抠出来的。7.5K Star 里有相当一部分是这批人点的。</p>
+<p>项目地址：<a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus">github.com&#x2F;Ray-lea&#x2F;Argus</a><br>官方网站（可直接在浏览器里交互体验界面）：<a target="_blank" rel="noopener" href="https://argustask.com/">argustask.com</a><br>下载页：<a target="_blank" rel="noopener" href="https://argustask.com/download/">argustask.com&#x2F;download</a></p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus">Ray-lea&#x2F;Argus 仓库</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/README.md">README（中文）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/changelog/zh-CN.md">更新日志（中文）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/docs/architecture/README.md">架构文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/docs/architecture/task-manager.md">系统任务管理器替换机制</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/ai-access.md">AI 访问文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/Ray-lea/Argus/releases/tag/v0.7.0">v0.7.0 Release 页面</a></li>
+<li><a target="_blank" rel="noopener" href="https://argustask.com/">Argus 官方网站</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Rust/" class="print-no-link">#Rust</a>
+      
+        <a href="/tags/Windows/" class="print-no-link">#Windows</a>
+      
+        <a href="/tags/%E5%BC%80%E6%BA%90/" class="print-no-link">#开源</a>
+      
+        <a href="/tags/%E4%BB%BB%E5%8A%A1%E7%AE%A1%E7%90%86%E5%99%A8/" class="print-no-link">#任务管理器</a>
+      
+        <a href="/tags/GPUI/" class="print-no-link">#GPUI</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>又是 Rust！不到两个月 7.5K Star，这款开源 Windows 任务管理器有点强</div>
+      <div>https://119291.xyz/posts/argus-windows-task-manager-rust-gpui/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/user-content/2026-12-07/moonbit-1-0-rc/" title="MoonBit 1.0 RC：一个为静态分析设计的语言，转头押注 AI 编程">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">MoonBit 1.0 RC：一个为静态分析设计的语言，转头押注 AI 编程</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/dsh-0-2-3-alpha-4/" title="DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整">
+                        <span class="hidden-mobile">DSH v0.2.3-alpha.4：两个实验插件、一批体验修复，以及插件作者要注意的接口调整</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
