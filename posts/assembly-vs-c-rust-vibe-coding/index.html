@@ -1,0 +1,756 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://119291.xyz/posts/assembly-vs-c-rust-vibe-coding/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="ww">
+  <meta name="keywords" content="Java 编程、Python 教程、前端开发框架、运维工具、技术学习笔记、程序员资源">
+  
+    <meta name="description" content="汇编和 C&#x2F;C++、Rust 谁更快，是性能讨论里的老问题。把它放到 Vibe Coding 的语境下，问题会变成两个：这些语言本身的上限在哪，以及让 AI 生成、人只负责验收时，哪种做法更划算。两件事值得分开说。 性能比较有一个容易忽略的前提：语言不直接决定速度，最终跑的是编译器或汇编器产出的机器码。手写汇编能完全控制寄存器、指令顺序和内存布局，理论上可以做到某个硬件上最快的版本；C&amp;">
+<meta property="og:type" content="article">
+<meta property="og:title" content="汇编、C&#x2F;C++ 与 Rust 的性能边界，以及 Vibe Coding 写汇编的代价">
+<meta property="og:url" content="https://119291.xyz/posts/assembly-vs-c-rust-vibe-coding/">
+<meta property="og:site_name" content="小破站">
+<meta property="og:description" content="汇编和 C&#x2F;C++、Rust 谁更快，是性能讨论里的老问题。把它放到 Vibe Coding 的语境下，问题会变成两个：这些语言本身的上限在哪，以及让 AI 生成、人只负责验收时，哪种做法更划算。两件事值得分开说。 性能比较有一个容易忽略的前提：语言不直接决定速度，最终跑的是编译器或汇编器产出的机器码。手写汇编能完全控制寄存器、指令顺序和内存布局，理论上可以做到某个硬件上最快的版本；C&amp;">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-17T01:50:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T23:46:53.500Z">
+<meta property="article:author" content="ww">
+<meta property="article:tag" content="Rust">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="性能优化">
+<meta property="article:tag" content="汇编">
+<meta property="article:tag" content="Vibe Coding">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+    <meta name="google-site-verification" content="6acLMWbwfWZ0NgLy4cvDBDvmPcJtkf_PNpYLYghLTAs" />  
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2843507635528842" crossorigin="anonymous"></script> 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BWT1XBMWZ7');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "rdsapt5j41");
+</script>
+
+
+   
+
+  
+  <title>汇编、C/C++ 与 Rust 的性能边界，以及 Vibe Coding 写汇编的代价 - 小破站</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"119291.xyz","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-BWT1XBMWZ7"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-BWT1XBMWZ7", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-BWT1XBMWZ7');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="小破站" type="application/atom+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"汇编、C/C++ 与 Rust 的性能边界，以及 Vibe Coding 写汇编的代价","url":"https://119291.xyz/posts/assembly-vs-c-rust-vibe-coding/","mainEntityOfPage":{"@type":"WebPage","@id":"https://119291.xyz/posts/assembly-vs-c-rust-vibe-coding/"},"datePublished":"2026-12-17T01:50:00.000Z","dateModified":"2026-12-17T01:50:00.000Z","inLanguage":"zh-CN","author":{"@type":"Person","name":"ww"},"publisher":{"@type":"Organization","name":"小破站","url":"https://119291.xyz/"},"description":"汇编和 C/C++、Rust 谁更快，是性能讨论里的老问题。把它放到 Vibe Coding 的语境下，问题会变成两个：这些语言本身的上限在哪，以及让 AI 生成、人只负责验收时，哪种做法更划算。两件事值得分开说。 性能比较有一个容易忽略的前提：语言不直接决定速度，最终跑的是编译器或汇编器产出的机器码。手写汇编能完全控制寄存器、指令顺序和内存布局，理论上可以做到某个硬件上最快的版本；C&","keywords":"Rust, C++, 性能优化, 汇编, Vibe Coding"}</script></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 30vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>小破站</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/daojiao-3d/" target="_blank">
+                <i class="iconfont icon-link-fill"></i>
+                <span>天界 3D</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="汇编、C/C++ 与 Rust 的性能边界，以及 Vibe Coding 写汇编的代价"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-17 09:50" pubdate>
+          2026年12月17日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          16 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">汇编、C/C++ 与 Rust 的性能边界，以及 Vibe Coding 写汇编的代价</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>汇编和 C&#x2F;C++、Rust 谁更快，是性能讨论里的老问题。把它放到 Vibe Coding 的语境下，问题会变成两个：这些语言本身的上限在哪，以及让 AI 生成、人只负责验收时，哪种做法更划算。两件事值得分开说。</p>
+<p>性能比较有一个容易忽略的前提：语言不直接决定速度，最终跑的是编译器或汇编器产出的机器码。手写汇编能完全控制寄存器、指令顺序和内存布局，理论上可以做到某个硬件上最快的版本；C&#x2F;C++&#x2F;Rust 则把寄存器分配、指令调度、循环展开、自动向量化这些工作交给编译器。GCC 的文档对 <code>-O1</code>、<code>-O2</code>、<code>-O3</code> 各档优化、循环向量化、profile-guided optimization 都有明确说明（<a target="_blank" rel="noopener" href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">Optimize Options</a>）。换句话说，优化到位的编译器本来就在做手写汇编需要自己做的事，而且它对流水线和指令延迟的理解通常比普通开发者细。</p>
+<p>这并不等于编译器永远赢。matklad 把优化器描述成按函数工作、擅长局部推理、但对跨函数内存布局帮助有限的工具；代码写法要让它看得出机会，自动向量化才会生效（<a target="_blank" rel="noopener" href="https://matklad.github.io/2023/04/09/can-you-trust-a-compiler-to-optimize-your-code.html">Can You Trust a Compiler to Optimize Your Code?</a>）。反过来，手写汇编也有测出优势的案例：有人用 C++ 和 x64 汇编分别实现快速排序，在 100 万项数组上汇编版本 92ms，三个编译器在 98–99ms，差距约 7%，作者自己的结论是编译器做得“够好”，为这点差距付出维护成本通常不划算（<a target="_blank" rel="noopener" href="http://www.codersnotes.com/notes/beating-the-compiler/">Beating The Compiler</a>）。Benchmarks Game 也提醒，最快的程序里有人写入了手写向量指令，但各语言投入的优化精力并不相同（<a target="_blank" rel="noopener" href="https://benchmarksgame-team.pages.debian.net/benchmarksgame/which-programs-are-fastest.html">The Computer Language Benchmarks Game</a>）。</p>
+<p>所以常见的排名只在理想条件下成立：最优的手写汇编 ≥ 优化到位的 Rust&#x2F;C&#x2F;C++ ≥ 普通手写汇编（可能快也可能比编译器慢）≥ 未开优化的高级语言。其中“最优的手写汇编”和“普通手写汇编”的差距，往往比语言之间的差距大。</p>
+<p>C 贴近硬件，几乎没有额外运行时开销，编译器成熟，长期是高性能底层的主力。C++ 用模板、内联等机制提供零成本抽象，写得好可以做到和 C 一样快；但隐式拷贝、虚函数调用、异常等特性如果使用不当，也可能引入开销。编译器能不能内联、能不能看穿指针间接，往往决定这些抽象是不是真的“零成本”。</p>
+<p>Rust 的主打是内存安全，但不是靠运行时代价换的。Rust 官网的说法是没有运行时和垃圾回收器，借助所有权模型在编译期保证内存和线程安全（<a target="_blank" rel="noopener" href="https://www.rust-lang.org/">Rust 官网</a>）。release 构建打开优化后，性能通常对标 C&#x2F;C++，多数业务和算法场景的差距很难感知。代价主要有两个：一是边界检查默认存在，Rust Performance Book 说明热循环里的边界检查影响通常比想象的小，而且通过迭代器、切片和断言可以让编译器消掉，实在不行才用 <code>get_unchecked</code>（<a target="_blank" rel="noopener" href="https://nnethercote.github.io/perf-book/bounds-checks.html">Bounds Checks</a>）；二是所有权模型需要时间熟悉，写高性能代码时还得知道哪些地方值得用 <code>unsafe</code>。Rust 的 <code>unsafe</code> 允许解引用裸指针、调用外部函数等五类操作，并不关闭借用检查，只是把检查责任交给开发者；和 C 代码互操作要通过 <code>extern &quot;C&quot;</code> 声明 ABI（<a target="_blank" rel="noopener" href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust</a>）。</p>
+<p>落到选型上：</p>
+<ul>
+<li>追求极限、标准库或编译器做不到的地方，比如 SIMD 精细调优、加密、信号处理、裸机中断，少量汇编嵌入 C 或 Rust 更合理，而不是整个项目用汇编。</li>
+<li>传统高性能底层、操作系统、嵌入式，C&#x2F;C++ 的生态和工具链仍然最成熟。</li>
+<li>想要接近 C 的性能加内存安全，Rust 是当前比较平衡的选择。</li>
+<li>绝大多数业务不需要手写汇编，编译器优化后的高级语言版本更稳、更划算。</li>
+</ul>
+<p>Vibe Coding 这个词来自 Andrej Karpathy 2025 年 2 月的描述：完全顺着感觉走，把代码交给模型，接受 diff，遇到报错就把报错粘回去，代码逐渐超出自己的理解；他自己也说这适合周末丢弃式项目（<a target="_blank" rel="noopener" href="https://simonwillison.net/2025/feb/6/andrej-karpathy/">A quote from Andrej Karpathy</a>）。</p>
+<p>把这套流程用在纯汇编上，别扭的地方集中在反馈链和平台绑定上。</p>
+<p>C 和 Rust 的报错会告诉你类型、越界、借用问题；汇编里错一个寄存器、栈偏移或调用约定，多数时候只表现为程序崩溃或段错误。AI 很容易写出语法正确但栈不平衡、ABI 不兼容的代码，定位要靠 gdb、strace 和对 ABI 的理解，迭代速度远慢于高级语言。</p>
+<p>平台绑定也很硬。Windows x64 默认使用四个寄存器传递整数参数（<code>RCX</code>、<code>RDX</code>、<code>R8</code>、<code>R9</code>），调用方还要预留 shadow store；Linux 侧遵循 System V AMD64 ABI，寄存器分配和栈规则是另一套（<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">x64 calling convention</a>、<a target="_blank" rel="noopener" href="https://gitlab.com/x86-psABIs/x86-64-ABI/-/wikis/uploads/fc4752d690a71a9a478cbcfd6b6ec0b9/x86-64-psABI-2020-10-07.pdf">System V AMD64 ABI</a>）。系统调用号和调用约定也不同，x86-64 Linux 用 <code>write=1</code>、<code>exit=60</code>，调用号放 <code>rax</code>，参数放 <code>rdi</code>、<code>rsi</code>、<code>rdx</code> 等（<a target="_blank" rel="noopener" href="https://filippo.io/linux-syscall-table/">Linux Syscall Table</a>）。目标平台一换，寄存器和栈布局就要重调，而高级语言由编译器屏蔽这一层。</p>
+<p>生态是另一个问题。文件读写、网络、GUI、JSON、加密，汇编没有开箱即用的库。AI 只能帮你封装系统调用或链接 C 库，写着写着就变成“汇编胶水调 C”，不再是纯汇编。优化收益也不可控：AI 生成的汇编通常以正确为先，未必比 GCC&#x2F;Clang&#x2F;rustc 开优化后的结果快；现代 CPU 的流水线、缓存和分支预测很复杂，手写序列经常不如编译器的调度结果。要证明它更快，得跑基准并看反汇编，不能只看“这是汇编”。</p>
+<p>所以 Vibe + 汇编真正有价值的位置是局部嵌入：主程序仍然是 Rust&#x2F;C&#x2F;C++，把最热的一小段，比如 SIMD 循环、加密、校验、底层中断，用内联汇编或独立 <code>.s</code> 模块写。做法上可以限定目标平台，例如 Linux x86-64 直接走 syscall、不依赖 libc；每次只让 AI 完成极小任务，比如读标准输入或算一个校验和；要求同时给出语法（NASM&#x2F;GAS）、编译运行命令和预期输出；用 strace、gdb 辅助排错；自己保留 ABI、栈对齐和系统调用号的基本知识，并接受它多半只能停在玩具和 demo 规模。</p>
+<p>对比其他语言在 Vibe Coding 下的表现：Rust 目前是比较舒服的高性能选择，AI 容易写出可编译代码，工具链成熟，Miri 还能检查部分未定义行为（<a target="_blank" rel="noopener" href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust</a>），release 性能接近 C；C&#x2F;C++ AI 也很熟，但容易生成野指针、越界访问，后期调试成本高；纯汇编虽然能生成，但需求一改，寄存器分配和栈布局都要重排，调试和迭代成本会迅速放大。</p>
+<p>一句话取舍：Vibe Coding 优先追求快速交付、可迭代、易调试，纯汇编不适合作为默认选项；想玩底层、学 ABI 或抠一小段极致性能，就把汇编嵌在主语言里，只让 AI 碰那一小块。</p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">Optimize Options (Using the GNU Compiler Collection (GCC))</a></li>
+<li><a target="_blank" rel="noopener" href="https://matklad.github.io/2023/04/09/can-you-trust-a-compiler-to-optimize-your-code.html">Can You Trust a Compiler to Optimize Your Code?</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.codersnotes.com/notes/beating-the-compiler/">Beating The Compiler</a></li>
+<li><a target="_blank" rel="noopener" href="https://benchmarksgame-team.pages.debian.net/benchmarksgame/which-programs-are-fastest.html">The Computer Language Benchmarks Game</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rust-lang.org/">Rust Programming Language</a></li>
+<li><a target="_blank" rel="noopener" href="https://nnethercote.github.io/perf-book/bounds-checks.html">Bounds Checks - The Rust Performance Book</a></li>
+<li><a target="_blank" rel="noopener" href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust - The Rust Programming Language</a></li>
+<li><a target="_blank" rel="noopener" href="https://simonwillison.net/2025/feb/6/andrej-karpathy/">A quote from Andrej Karpathy</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">x64 calling convention</a></li>
+<li><a target="_blank" rel="noopener" href="https://gitlab.com/x86-psABIs/x86-64-ABI/-/wikis/uploads/fc4752d690a71a9a478cbcfd6b6ec0b9/x86-64-psABI-2020-10-07.pdf">System V Application Binary Interface AMD64 Architecture Processor Supplement</a></li>
+<li><a target="_blank" rel="noopener" href="https://filippo.io/linux-syscall-table/">Searchable Linux Syscall Table</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Rust/" class="print-no-link">#Rust</a>
+      
+        <a href="/tags/C/" class="print-no-link">#C++</a>
+      
+        <a href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="print-no-link">#性能优化</a>
+      
+        <a href="/tags/%E6%B1%87%E7%BC%96/" class="print-no-link">#汇编</a>
+      
+        <a href="/tags/Vibe-Coding/" class="print-no-link">#Vibe Coding</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>汇编、C/C++ 与 Rust 的性能边界，以及 Vibe Coding 写汇编的代价</div>
+      <div>https://119291.xyz/posts/assembly-vs-c-rust-vibe-coding/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ww</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月17日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026-12-18-github-re-men-cang-ku/" title="2026-12-18 Github热门仓库">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">2026-12-18 Github热门仓库</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026-12-17-github-re-men-cang-ku/" title="2026-12-17 Github热门仓库">
+                        <span class="hidden-mobile">2026-12-17 Github热门仓库</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
